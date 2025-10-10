@@ -10,7 +10,18 @@ const multer = require('multer');
 const path = require('path');
 
 app.use(express.json());
-app.use(cors());
+
+// CORS configuration - allow all origins for mobile compatibility
+app.use(cors({
+  origin: '*',
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
+  credentials: false
+}));
+
+// Handle preflight requests
+app.options('*', cors());
+
 app.use(express.static('uploads')); // Serve uploaded files
 
 // Configure multer for file uploads
@@ -198,6 +209,29 @@ const feedbackSchema = new mongoose.Schema({
 });
 
 const Feedback = mongoose.model('Feedback', feedbackSchema);
+
+// Health check endpoint
+app.get('/', (req, res) => {
+  res.json({ 
+    status: 'ok', 
+    message: 'SEMS Backend API is running',
+    timestamp: new Date().toISOString()
+  });
+});
+
+// API info endpoint
+app.get('/api/info', (req, res) => {
+  res.json({
+    name: 'Smart Exit Monitoring System API',
+    version: '1.0.0',
+    endpoints: {
+      students: '/students',
+      teachers: '/teachers',
+      admins: '/admins',
+      exitRequests: '/exit-requests'
+    }
+  });
+});
 
 // Register a new student
 app.post('/students', async (req, res) => {
