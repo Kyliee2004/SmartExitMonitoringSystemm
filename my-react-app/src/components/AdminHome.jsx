@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import approvalLogo from '/src/assets/images/approval-logo.png';
-import dashboardLogo from '/src/assets/images/dashboard-logo.png';
-import studentsLogo from '/src/assets/images/students-logo.png';
-import schoolLogo from '/src/assets/images/school-logo.png';
+import $1 from '/approval-logo.png';
+import $1 from '/dashboard-logo.png';
+import $1 from '/students-logo.png';
+import $1 from '/school-logo.png';
 
 function AdminHome() {
   const navigate = useNavigate();
@@ -94,7 +94,7 @@ function AdminHome() {
       transition: 'background 0.2s',
     },
     root: {
-      backgroundImage: 'url("/src/assets/images/bg.png")',
+      backgroundImage: 'url("/bg.png")',
       backgroundSize: 'cover',
       backgroundPosition: 'center',
       minHeight: '100vh',

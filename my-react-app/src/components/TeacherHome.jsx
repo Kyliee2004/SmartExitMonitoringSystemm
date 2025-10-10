@@ -104,7 +104,7 @@ function TeacherHome() {
       transition: 'background 0.2s',
     },
     root: {
-      backgroundImage: 'url("/src/assets/images/bg.png")',
+      backgroundImage: 'url("/bg.png")',
       backgroundSize: 'cover',
       backgroundPosition: 'center',
       minHeight: '100vh',
@@ -347,7 +347,7 @@ function TeacherHome() {
         </div>
         <div style={styles.buttonContainer}>
           <div className="teacher-button-wrapper" style={styles.buttonWrapper}>
-            <img src="/src/assets/images/dashboard-logo.png" alt="My Dashboard" style={styles.logo} />
+            <img src="/dashboard-logo.png" alt="My Dashboard" style={styles.logo} />
             <button
               style={styles.button}
               onClick={() => navigate('/teacher-dashboard')}
@@ -356,7 +356,7 @@ function TeacherHome() {
             </button>
           </div>
           <div className="teacher-button-wrapper" style={styles.buttonWrapper}>
-            <img src="/src/assets/images/approval-logo.png" alt="Approval Page" style={styles.logo} />
+            <img src="/approval-logo.png" alt="Approval Page" style={styles.logo} />
             <button
               style={styles.button}
               onClick={() => navigate('/teacher-approval')}
@@ -365,7 +365,7 @@ function TeacherHome() {
             </button>
           </div>
           <div className="teacher-button-wrapper" style={styles.buttonWrapper}>
-            <img src="/src/assets/images/students-logo.png" alt="My Students" style={styles.logo} />
+            <img src="/students-logo.png" alt="My Students" style={styles.logo} />
             <button
               style={styles.button}
               onClick={() => navigate('/teacher-students')}
@@ -374,7 +374,7 @@ function TeacherHome() {
             </button>
           </div>
           <div className="teacher-button-wrapper" style={styles.buttonWrapper}>
-            <img src="/src/assets/images/approval-logo.png" alt="Profile" style={styles.logo} />
+            <img src="/approval-logo.png" alt="Profile" style={styles.logo} />
             <button
               style={styles.button}
               onClick={() => navigate('/teacher-profile')}

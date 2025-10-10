@@ -93,7 +93,7 @@ function Login() {
 
   const styles = {
     root: {
-      backgroundImage: 'url("/src/assets/images/bg.png")',
+      backgroundImage: 'url("/bg.png")',
       backgroundSize: 'cover',
       backgroundPosition: 'center',
       minHeight: '100vh',

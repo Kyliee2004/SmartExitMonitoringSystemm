@@ -77,7 +77,7 @@ function StudentHome() {
       transition: 'background 0.2s',
     },
     root: {
-      backgroundImage: 'url("/src/assets/images/bg.png")',
+      backgroundImage: 'url("/bg.png")',
       backgroundSize: 'cover',
       backgroundPosition: 'center',
       minHeight: '100vh',
@@ -270,7 +270,7 @@ function StudentHome() {
         </div>
         <div style={styles.buttonContainer}>
           <div style={styles.buttonWrapper}>
-            <img src="/src/assets/images/dashboard-logo.png" alt="My Dashboard" style={styles.logo} />
+            <img src="/dashboard-logo.png" alt="My Dashboard" style={styles.logo} />
             <button
               style={styles.button}
               onClick={() => navigate('/student-dashboard')}
@@ -279,7 +279,7 @@ function StudentHome() {
             </button>
           </div>
           <div style={styles.buttonWrapper}>
-            <img src="/src/assets/images/students-logo.png" alt="Exit Logs" style={styles.logo} />
+            <img src="/students-logo.png" alt="Exit Logs" style={styles.logo} />
             <button
               style={styles.button}
               onClick={() => navigate('/exit-form')}
@@ -288,7 +288,7 @@ function StudentHome() {
             </button>
           </div>
           <div style={styles.buttonWrapper}>
-            <img src="/src/assets/images/approval-logo.png" alt="Profile" style={styles.logo} />
+            <img src="/approval-logo.png" alt="Profile" style={styles.logo} />
             <button
               style={styles.button}
               onClick={() => navigate('/profile')}
