@@ -8,7 +8,7 @@ function Welcome() {
 
   const styles = {
     root: {
-      backgroundImage: 'url("/src/assets/images/bg.png")',
+      backgroundImage: 'url("/bg.png")',
       backgroundSize: 'cover',
       backgroundPosition: 'center',
       minHeight: '100vh',
@@ -105,7 +105,7 @@ function Welcome() {
       <div style={styles.glassCard}>
         <div style={styles.logoContainer}>
           <img
-            src="/src/assets/images/sems-logo.png"
+            src="/sems-logo.png"
             alt="SEMS Logo"
             style={styles.logo}
           />
@@ -115,7 +115,7 @@ function Welcome() {
             </div>
           </div>
           <img
-            src="/src/assets/images/school-logo.png"
+            src="/school-logo.png"
             alt="School Logo"
             style={styles.logo}
           />
