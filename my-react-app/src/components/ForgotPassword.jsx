@@ -22,11 +22,11 @@ function ForgotPassword() {
 
     let url = '';
     if (accountType === 'student') {
-      url = '${API_URL}/students/forgot-password';
+      url = '${API_URL}/students/forgot-password`;
     } else if (accountType === 'teacher') {
-      url = '${API_URL}/teachers/forgot-password';
+      url = '${API_URL}/teachers/forgot-password`;
     } else if (accountType === 'admin') {
-      url = '${API_URL}/admin/forgot-password';
+      url = '${API_URL}/admin/forgot-password`;
     }
 
     try {

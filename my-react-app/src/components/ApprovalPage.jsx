@@ -148,7 +148,7 @@ function ApprovalPage() {
       if (!request) return;
 
       // Add to dashboard (you can modify this endpoint as needed)
-      const dashboardResponse = await fetch(`${API_URL}/admin-dashboard', {
+      const dashboardResponse = await fetch(`${API_URL}/admin-dashboard`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -180,7 +180,7 @@ function ApprovalPage() {
     try {
       console.log('🗑️ FRONTEND: Starting to clear all exit requests');
       
-      const response = await fetch(`${API_URL}/exit-requests/clear-history', {
+      const response = await fetch(`${API_URL}/exit-requests/clear-history`, {
         method: 'DELETE',
       });
 

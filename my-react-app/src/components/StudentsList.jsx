@@ -32,7 +32,7 @@ function StudentsList() {
       }
       
       console.log('Fetching students from backend...');
-      const response = await fetch(`${API_URL}/students');
+      const response = await fetch(`${API_URL}/students`);
       console.log('Response status:', response.status);
       console.log('Response ok:', response.ok);
       

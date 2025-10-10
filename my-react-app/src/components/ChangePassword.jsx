@@ -80,7 +80,7 @@ function ChangePassword() {
     }
 
     try {
-      const response = await fetch(`${API_URL}/admin/change-password', {
+      const response = await fetch(`${API_URL}/admin/change-password`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',

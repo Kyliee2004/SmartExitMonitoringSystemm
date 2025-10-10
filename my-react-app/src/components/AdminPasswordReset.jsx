@@ -36,7 +36,7 @@ function AdminPasswordReset() {
     }
 
     try {
-      const response = await fetch(`${API_URL}/admin/forgot-password', {
+      const response = await fetch(`${API_URL}/admin/forgot-password`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -85,7 +85,7 @@ function AdminPasswordReset() {
     }
 
     try {
-      const response = await fetch(`${API_URL}/admin/reset-password', {
+      const response = await fetch(`${API_URL}/admin/reset-password`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
