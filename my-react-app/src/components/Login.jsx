@@ -11,7 +11,12 @@ function Login() {
 
   const handleLogin = async () => {
     try {
+      console.log('🔐 Login attempt started');
+      console.log('📡 API URL:', API_URL);
+      console.log('👤 Username:', username);
+      
       // First, try to authenticate as a student
+      console.log('🎓 Trying student login...');
       const studentResponse = await fetch(`${API_URL}/students/login`, {
         method: 'POST',
         headers: {
@@ -19,6 +24,8 @@ function Login() {
         },
         body: JSON.stringify({ username, password }),
       });
+      
+      console.log('📥 Student response status:', studentResponse.status);
 
       if (studentResponse.ok) {
         // Student login successful
@@ -81,10 +88,12 @@ function Login() {
       }
 
       // If neither student, teacher, admin, nor security, show error
+      console.log('❌ All login attempts failed');
       alert('Invalid credentials');
     } catch (error) {
-      console.error('Login error:', error);
-      alert('Login failed. Please try again.');
+      console.error('❌ Login error:', error);
+      console.error('Error details:', error.message);
+      alert(`Login failed: ${error.message}. Please check your internet connection and try again.`);
     }
   };
 
