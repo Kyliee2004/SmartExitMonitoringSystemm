@@ -215,7 +215,9 @@ app.get('/', (req, res) => {
   res.json({ 
     status: 'ok', 
     message: 'SEMS Backend API is running',
-    timestamp: new Date().toISOString()
+    version: '1.0.1',
+    timestamp: new Date().toISOString(),
+    environment: process.env.NODE_ENV || 'development'
   });
 });
 
