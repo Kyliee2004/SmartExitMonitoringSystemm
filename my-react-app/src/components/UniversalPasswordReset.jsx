@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import API_URL from '../config';
 import { useNavigate } from 'react-router-dom';
 
 function UniversalPasswordReset() {
@@ -36,7 +37,7 @@ function UniversalPasswordReset() {
     }
 
     try {
-      const response = await fetch('http://localhost:5000/universal/forgot-password', {
+      const response = await fetch('${API_URL}/universal/forgot-password', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -86,7 +87,7 @@ function UniversalPasswordReset() {
     }
 
     try {
-      const response = await fetch('http://localhost:5000/universal/reset-password', {
+      const response = await fetch('${API_URL}/universal/reset-password', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

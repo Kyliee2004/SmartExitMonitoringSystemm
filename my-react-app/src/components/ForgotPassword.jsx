@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import API_URL from '../config';
 import { useNavigate } from 'react-router-dom';
 
 function ForgotPassword() {
@@ -21,11 +22,11 @@ function ForgotPassword() {
 
     let url = '';
     if (accountType === 'student') {
-      url = 'http://localhost:5000/students/forgot-password';
+      url = '${API_URL}/students/forgot-password';
     } else if (accountType === 'teacher') {
-      url = 'http://localhost:5000/teachers/forgot-password';
+      url = '${API_URL}/teachers/forgot-password';
     } else if (accountType === 'admin') {
-      url = 'http://localhost:5000/admin/forgot-password';
+      url = '${API_URL}/admin/forgot-password';
     }
 
     try {

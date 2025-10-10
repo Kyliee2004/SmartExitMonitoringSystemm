@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import API_URL from '../config';
 import { useNavigate } from 'react-router-dom';
 
 function AdminPasswordReset() {
@@ -35,7 +36,7 @@ function AdminPasswordReset() {
     }
 
     try {
-      const response = await fetch('http://localhost:5000/admin/forgot-password', {
+      const response = await fetch('${API_URL}/admin/forgot-password', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -84,7 +85,7 @@ function AdminPasswordReset() {
     }
 
     try {
-      const response = await fetch('http://localhost:5000/admin/reset-password', {
+      const response = await fetch('${API_URL}/admin/reset-password', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

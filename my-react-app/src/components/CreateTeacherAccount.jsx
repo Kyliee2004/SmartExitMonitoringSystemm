@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import API_URL from '../config';
 import { useNavigate } from 'react-router-dom';
 
 function CreateTeacherAccount() {
@@ -30,7 +31,7 @@ function CreateTeacherAccount() {
       console.log('Submitting teacher account creation...');
       
       // First create the teacher account
-      const response = await fetch('http://localhost:5000/teachers', {
+      const response = await fetch('${API_URL}/teachers', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -96,7 +97,7 @@ function CreateTeacherAccount() {
       const formData = new FormData();
       formData.append('profilePicture', selectedImage);
 
-      const response = await fetch(`http://localhost:5000/teachers/profile/${teacherID}/upload-picture`, {
+      const response = await fetch(`${API_URL}/teachers/profile/${teacherID}/upload-picture`, {
         method: 'POST',
         body: formData,
       });

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import API_URL from '../config';
 import { useNavigate } from 'react-router-dom';
 
 function SecurityDashboard() {
@@ -31,7 +32,7 @@ function SecurityDashboard() {
   const fetchExitRequests = async (isRefresh = false) => {
     try {
       if (isRefresh) setRefreshing(true);
-      const response = await fetch('http://localhost:5000/exit-requests');
+      const response = await fetch('${API_URL}/exit-requests');
       const data = await response.json();
       setExitRequests(data);
     } catch (error) {

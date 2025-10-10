@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import API_URL from '../config';
 import { useNavigate } from 'react-router-dom';
 import FormEditor from './FormEditor';
 
@@ -80,7 +81,7 @@ function ApprovalPage() {
       
       // Add cache-busting parameter to prevent caching
       const timestamp = Date.now();
-      const response = await fetch(`http://localhost:5000/exit-requests?t=${timestamp}`, {
+      const response = await fetch(`${API_URL}/exit-requests?t=${timestamp}`, {
         method: 'GET',
         headers: {
           'Cache-Control': 'no-cache',
@@ -101,7 +102,7 @@ function ApprovalPage() {
 
   const handleApproval = async (requestId, status, adminResponse) => {
     try {
-      const response = await fetch(`http://localhost:5000/exit-requests/${requestId}`, {
+      const response = await fetch(`${API_URL}/exit-requests/${requestId}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -147,7 +148,7 @@ function ApprovalPage() {
       if (!request) return;
 
       // Add to dashboard (you can modify this endpoint as needed)
-      const dashboardResponse = await fetch('http://localhost:5000/admin-dashboard', {
+      const dashboardResponse = await fetch('${API_URL}/admin-dashboard', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -179,7 +180,7 @@ function ApprovalPage() {
     try {
       console.log('🗑️ FRONTEND: Starting to clear all exit requests');
       
-      const response = await fetch('http://localhost:5000/exit-requests/clear-history', {
+      const response = await fetch('${API_URL}/exit-requests/clear-history', {
         method: 'DELETE',
       });
 

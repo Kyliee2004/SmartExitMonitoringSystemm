@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import API_URL from '../config';
 import { useNavigate } from 'react-router-dom';
 
 function StudentsList() {
@@ -31,7 +32,7 @@ function StudentsList() {
       }
       
       console.log('Fetching students from backend...');
-      const response = await fetch('http://localhost:5000/students');
+      const response = await fetch('${API_URL}/students');
       console.log('Response status:', response.status);
       console.log('Response ok:', response.ok);
       
@@ -84,7 +85,7 @@ function StudentsList() {
     setSelectedStudent(student);
     try {
       // Fetch exit requests for this specific student
-      const response = await fetch(`http://localhost:5000/exit-requests/student/${student.studentID}`);
+      const response = await fetch(`${API_URL}/exit-requests/student/${student.studentID}`);
       if (response.ok) {
         const requests = await response.json();
         setStudentRequests(requests);
@@ -109,7 +110,7 @@ function StudentsList() {
         delete updateData.password;
       }
       
-      const response = await fetch(`http://localhost:5000/students/${selectedStudent._id}`, {
+      const response = await fetch(`${API_URL}/students/${selectedStudent._id}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -145,7 +146,7 @@ function StudentsList() {
   const handleDeleteStudent = async (studentId) => {
     if (window.confirm('Are you sure you want to delete this student? This action cannot be undone.')) {
       try {
-        const response = await fetch(`http://localhost:5000/students/${studentId}`, {
+        const response = await fetch(`${API_URL}/students/${studentId}`, {
           method: 'DELETE',
         });
 

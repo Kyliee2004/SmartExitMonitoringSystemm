@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import API_URL from '../config';
 import { useNavigate } from 'react-router-dom';
 
 function ChangePassword() {
@@ -79,7 +80,7 @@ function ChangePassword() {
     }
 
     try {
-      const response = await fetch('http://localhost:5000/admin/change-password', {
+      const response = await fetch('${API_URL}/admin/change-password', {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',

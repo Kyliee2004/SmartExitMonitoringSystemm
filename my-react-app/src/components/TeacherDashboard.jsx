@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import API_URL from '../config';
 import { useNavigate } from 'react-router-dom';
 
 function TeacherDashboard() {
@@ -22,7 +23,7 @@ function TeacherDashboard() {
       if (isRefresh) setRefreshing(true);
       
       // Fetch students count
-      const studentsResponse = await fetch('http://localhost:5000/students');
+      const studentsResponse = await fetch('${API_URL}/students');
       let totalStudents = 0;
       if (studentsResponse.ok) {
         const allStudents = await studentsResponse.json();
@@ -39,7 +40,7 @@ function TeacherDashboard() {
       }
 
       // Fetch exit requests count
-      const requestsResponse = await fetch('http://localhost:5000/exit-requests/teacher/' + teacherData._id);
+      const requestsResponse = await fetch('${API_URL}/exit-requests/teacher/' + teacherData._id);
       let pendingRequests = 0, approvedRequests = 0, declinedRequests = 0;
       if (requestsResponse.ok) {
         const requests = await requestsResponse.json();

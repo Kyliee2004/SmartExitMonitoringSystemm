@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import API_URL from '../config';
 import { useNavigate } from 'react-router-dom';
 
 function TeacherProfile() {
@@ -31,7 +32,7 @@ function TeacherProfile() {
         return;
       }
 
-      const response = await fetch(`http://localhost:5000/teachers/profile/${teacherID}`);
+      const response = await fetch(`${API_URL}/teachers/profile/${teacherID}`);
       if (response.ok) {
         const data = await response.json();
         setTeacherData(data);
@@ -118,7 +119,7 @@ function TeacherProfile() {
         delete updateData.confirmPassword;
       }
 
-      const resp = await fetch(`http://localhost:5000/teachers/profile/${teacherID}`, {
+      const resp = await fetch(`${API_URL}/teachers/profile/${teacherID}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(updateData)
@@ -170,7 +171,7 @@ function TeacherProfile() {
       const teacherID = userData.teacherID;
       const formData = new FormData();
       formData.append('profilePicture', selectedImage);
-      const resp = await fetch(`http://localhost:5000/teachers/profile/${teacherID}/upload-picture`, {
+      const resp = await fetch(`${API_URL}/teachers/profile/${teacherID}/upload-picture`, {
         method: 'POST',
         body: formData
       });

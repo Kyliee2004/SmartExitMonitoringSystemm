@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import API_URL from '../config';
 import { useNavigate } from 'react-router-dom';
 
 function CreateStudentAccount() {
@@ -61,7 +62,7 @@ function CreateStudentAccount() {
       
       console.log('📝 Final student data being sent:', studentData);
       
-      const response = await fetch('http://localhost:5000/students', {
+      const response = await fetch('${API_URL}/students', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

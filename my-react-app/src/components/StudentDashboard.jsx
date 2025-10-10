@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import API_URL from '../config';
 import { useNavigate } from 'react-router-dom';
 
 function StudentDashboard() {
@@ -84,7 +85,7 @@ function StudentDashboard() {
       
       // CACHE BUSTING: Add timestamp and random number to prevent cached responses
       const cacheBuster = `timestamp=${Date.now()}&random=${Math.random()}`;
-      const url = `http://localhost:5000/exit-requests/student/${studentID}?${cacheBuster}`;
+      const url = `${API_URL}/exit-requests/student/${studentID}?${cacheBuster}`;
       console.log('🔍 FRONTEND: URL being called:', url);
       
       const response = await fetch(url, {

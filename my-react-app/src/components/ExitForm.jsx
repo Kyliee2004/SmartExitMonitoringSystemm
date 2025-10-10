@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import API_URL from '../config';
 import { useNavigate } from 'react-router-dom';
 
 function ExitForm() {
@@ -72,7 +73,7 @@ function ExitForm() {
     const finalReason = formData.reasonForExit === 'Other' ? formData.manualReason : formData.reasonForExit;
 
     try {
-      const response = await fetch('http://localhost:5000/exit-requests', {
+      const response = await fetch('${API_URL}/exit-requests', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

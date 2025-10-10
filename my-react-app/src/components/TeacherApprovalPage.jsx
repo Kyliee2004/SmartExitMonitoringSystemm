@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import API_URL from '../config';
 import { useNavigate } from 'react-router-dom';
 
 function TeacherApprovalPage() {
@@ -19,7 +20,7 @@ function TeacherApprovalPage() {
     try {
       if (isRefresh) setRefreshing(true);
       
-      const response = await fetch(`http://localhost:5000/exit-requests/teacher/${teacherData.teacherID}`);
+      const response = await fetch(`${API_URL}/exit-requests/teacher/${teacherData.teacherID}`);
       if (response.ok) {
         const data = await response.json();
         setExitRequests(data);
@@ -39,7 +40,7 @@ function TeacherApprovalPage() {
 
   const handleApproval = async (requestId, status) => {
     try {
-      const response = await fetch(`http://localhost:5000/exit-requests/${requestId}`, {
+      const response = await fetch(`${API_URL}/exit-requests/${requestId}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',

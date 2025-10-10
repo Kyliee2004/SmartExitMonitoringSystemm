@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import API_URL from '../config';
 import { useNavigate } from 'react-router-dom';
 
 function Dashboard() {
@@ -80,7 +81,7 @@ function Dashboard() {
   const fetchDashboardData = async (isRefresh = false) => {
     try {
       if (isRefresh) setRefreshing(true);
-      const response = await fetch('http://localhost:5000/admin-dashboard');
+      const response = await fetch('${API_URL}/admin-dashboard');
       const data = await response.json();
       setDashboardData(data);
     } catch (error) {
@@ -94,7 +95,7 @@ function Dashboard() {
   const fetchStudentsByCourse = async () => {
     try {
       setLoadingStudents(true);
-      const response = await fetch('http://localhost:5000/teachers');
+      const response = await fetch('${API_URL}/teachers');
       if (response.ok) {
         const teachers = await response.json();
         
@@ -149,13 +150,13 @@ function Dashboard() {
   const handleStudentClick = async (studentID, studentName) => {
     try {
       // Fetch all exit requests for this specific student
-      const response = await fetch(`http://localhost:5000/exit-requests/student/${studentID}`);
+      const response = await fetch(`${API_URL}/exit-requests/student/${studentID}`);
       if (response.ok) {
         const data = await response.json();
         setStudentExitRequests(data);
 
         // Also fetch student profile to get profile picture
-        const profileResponse = await fetch(`http://localhost:5000/students/profile/${studentID}`);
+        const profileResponse = await fetch(`${API_URL}/students/profile/${studentID}`);
         let profilePicture = null;
         if (profileResponse.ok) {
           const profileData = await profileResponse.json();
@@ -188,7 +189,7 @@ function Dashboard() {
     
     // Fetch students for this course when modal opens
     try {
-      const response = await fetch('http://localhost:5000/students');
+      const response = await fetch('${API_URL}/students');
       if (response.ok) {
         const students = await response.json();
         
@@ -262,7 +263,7 @@ function Dashboard() {
     }
     try {
       // Send a DELETE request to your backend API endpoint for clearing logs
-      const response = await fetch('http://localhost:5000/admin-dashboard', {
+      const response = await fetch('${API_URL}/admin-dashboard', {
         method: 'DELETE',
       });
       if (response.ok) {

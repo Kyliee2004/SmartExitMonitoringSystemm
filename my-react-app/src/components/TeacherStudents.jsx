@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import API_URL from '../config';
 import { useNavigate } from 'react-router-dom';
 
 function TeacherStudents() {
@@ -20,7 +21,7 @@ function TeacherStudents() {
     try {
       if (isRefresh) setRefreshing(true);
       
-      const response = await fetch('http://localhost:5000/students');
+      const response = await fetch('${API_URL}/students');
       if (response.ok) {
         const allStudents = await response.json();
         // Filter students based on teacher's department and position
@@ -60,7 +61,7 @@ function TeacherStudents() {
     setSelectedStudent(student);
     try {
       // Fetch exit requests for this specific student
-      const response = await fetch(`http://localhost:5000/exit-requests/student/${student.studentID}`);
+      const response = await fetch(`${API_URL}/exit-requests/student/${student.studentID}`);
       if (response.ok) {
         const requests = await response.json();
         setStudentRequests(requests);

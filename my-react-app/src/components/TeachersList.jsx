@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import API_URL from '../config';
 import { useNavigate } from 'react-router-dom';
 
 function TeachersList() {
@@ -29,7 +30,7 @@ function TeachersList() {
       }
       
       console.log('Fetching teachers from backend...');
-      const response = await fetch('http://localhost:5000/teachers');
+      const response = await fetch('${API_URL}/teachers');
       console.log('Response status:', response.status);
       console.log('Response ok:', response.ok);
       
@@ -103,7 +104,7 @@ function TeachersList() {
       console.log('🔒 TEACHER UPDATE: Sending safe update data:', updateData);
       console.log('🔒 PROTECTED: department and position fields excluded to preserve student assignments');
       
-      const response = await fetch(`http://localhost:5000/teachers/${selectedTeacher._id}`, {
+      const response = await fetch(`${API_URL}/teachers/${selectedTeacher._id}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -143,7 +144,7 @@ function TeachersList() {
         const formData = new FormData();
         formData.append('profilePicture', file);
 
-        const response = await fetch(`http://localhost:5000/teachers/profile/${selectedTeacher.teacherID}/upload-picture`, {
+        const response = await fetch(`${API_URL}/teachers/profile/${selectedTeacher.teacherID}/upload-picture`, {
           method: 'POST',
           body: formData,
         });
@@ -178,7 +179,7 @@ function TeachersList() {
   const handleRemoveProfilePicture = async () => {
     if (window.confirm('Are you sure you want to remove the profile picture?')) {
       try {
-        const response = await fetch(`http://localhost:5000/teachers/profile/${selectedTeacher.teacherID}/remove-picture`, {
+        const response = await fetch(`${API_URL}/teachers/profile/${selectedTeacher.teacherID}/remove-picture`, {
           method: 'DELETE',
         });
 
@@ -209,7 +210,7 @@ function TeachersList() {
   const handleDeleteTeacher = async (teacherId) => {
     if (window.confirm('Are you sure you want to delete this teacher? This action cannot be undone.')) {
       try {
-        const response = await fetch(`http://localhost:5000/teachers/${teacherId}`, {
+        const response = await fetch(`${API_URL}/teachers/${teacherId}`, {
           method: 'DELETE',
         });
 
