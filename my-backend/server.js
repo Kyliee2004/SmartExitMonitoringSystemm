@@ -1964,3 +1964,24 @@ app.put('/admin/change-password', async (req, res) => {
     res.status(500).json({ message: 'An error occurred while changing password' });
   }
 });
+
+// Keep-alive: Ping self every 10 minutes to prevent Render from sleeping
+const RENDER_URL = process.env.RENDER_URL || 'https://sems-backend-d5op.onrender.com';
+const PING_INTERVAL = 10 * 60 * 1000; // 10 minutes in milliseconds
+
+if (process.env.NODE_ENV === 'production') {
+  setInterval(async () => {
+    try {
+      const https = require('https');
+      https.get(RENDER_URL, (res) => {
+        console.log(`🏓 Keep-alive ping: ${res.statusCode}`);
+      }).on('error', (err) => {
+        console.error('❌ Keep-alive ping failed:', err.message);
+      });
+    } catch (error) {
+      console.error('❌ Keep-alive error:', error);
+    }
+  }, PING_INTERVAL);
+  
+  console.log('✅ Keep-alive service started - pinging every 10 minutes');
+}
