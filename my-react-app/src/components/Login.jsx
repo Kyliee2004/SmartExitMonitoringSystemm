@@ -12,7 +12,7 @@ function Login() {
   const handleLogin = async () => {
     try {
       // First, try to authenticate as a student
-      const studentResponse = await fetch('${API_URL}/students/login', {
+      const studentResponse = await fetch(`${API_URL}/students/login`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -31,7 +31,7 @@ function Login() {
       }
 
       // If not a student, try to authenticate as a teacher
-      const teacherResponse = await fetch('${API_URL}/teachers/login', {
+      const teacherResponse = await fetch(`${API_URL}/teachers/login`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -50,7 +50,7 @@ function Login() {
       }
 
       // Try admin login via backend API
-      const adminResponse = await fetch('${API_URL}/admins/login', {
+      const adminResponse = await fetch(`${API_URL}/admins/login`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

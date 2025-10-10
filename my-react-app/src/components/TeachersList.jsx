@@ -30,7 +30,7 @@ function TeachersList() {
       }
       
       console.log('Fetching teachers from backend...');
-      const response = await fetch('${API_URL}/teachers');
+      const response = await fetch(`${API_URL}/teachers');
       console.log('Response status:', response.status);
       console.log('Response ok:', response.ok);
       

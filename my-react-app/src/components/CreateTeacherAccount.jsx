@@ -31,7 +31,7 @@ function CreateTeacherAccount() {
       console.log('Submitting teacher account creation...');
       
       // First create the teacher account
-      const response = await fetch('${API_URL}/teachers', {
+      const response = await fetch(`${API_URL}/teachers', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

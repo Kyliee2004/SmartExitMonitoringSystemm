@@ -73,7 +73,7 @@ function ExitForm() {
     const finalReason = formData.reasonForExit === 'Other' ? formData.manualReason : formData.reasonForExit;
 
     try {
-      const response = await fetch('${API_URL}/exit-requests', {
+      const response = await fetch(`${API_URL}/exit-requests', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

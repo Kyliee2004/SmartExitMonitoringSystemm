@@ -81,7 +81,7 @@ function Dashboard() {
   const fetchDashboardData = async (isRefresh = false) => {
     try {
       if (isRefresh) setRefreshing(true);
-      const response = await fetch('${API_URL}/admin-dashboard');
+      const response = await fetch(`${API_URL}/admin-dashboard');
       const data = await response.json();
       setDashboardData(data);
     } catch (error) {
@@ -95,7 +95,7 @@ function Dashboard() {
   const fetchStudentsByCourse = async () => {
     try {
       setLoadingStudents(true);
-      const response = await fetch('${API_URL}/teachers');
+      const response = await fetch(`${API_URL}/teachers');
       if (response.ok) {
         const teachers = await response.json();
         
@@ -189,7 +189,7 @@ function Dashboard() {
     
     // Fetch students for this course when modal opens
     try {
-      const response = await fetch('${API_URL}/students');
+      const response = await fetch(`${API_URL}/students');
       if (response.ok) {
         const students = await response.json();
         
@@ -263,7 +263,7 @@ function Dashboard() {
     }
     try {
       // Send a DELETE request to your backend API endpoint for clearing logs
-      const response = await fetch('${API_URL}/admin-dashboard', {
+      const response = await fetch(`${API_URL}/admin-dashboard', {
         method: 'DELETE',
       });
       if (response.ok) {

@@ -62,7 +62,7 @@ function CreateStudentAccount() {
       
       console.log('📝 Final student data being sent:', studentData);
       
-      const response = await fetch('${API_URL}/students', {
+      const response = await fetch(`${API_URL}/students', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

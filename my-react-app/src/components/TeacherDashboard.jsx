@@ -23,7 +23,7 @@ function TeacherDashboard() {
       if (isRefresh) setRefreshing(true);
       
       // Fetch students count
-      const studentsResponse = await fetch('${API_URL}/students');
+      const studentsResponse = await fetch(`${API_URL}/students');
       let totalStudents = 0;
       if (studentsResponse.ok) {
         const allStudents = await studentsResponse.json();
@@ -40,7 +40,7 @@ function TeacherDashboard() {
       }
 
       // Fetch exit requests count
-      const requestsResponse = await fetch('${API_URL}/exit-requests/teacher/' + teacherData._id);
+      const requestsResponse = await fetch(`${API_URL}/exit-requests/teacher/' + teacherData._id);
       let pendingRequests = 0, approvedRequests = 0, declinedRequests = 0;
       if (requestsResponse.ok) {
         const requests = await requestsResponse.json();

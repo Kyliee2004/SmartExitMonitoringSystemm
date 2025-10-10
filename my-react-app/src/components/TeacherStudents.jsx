@@ -21,7 +21,7 @@ function TeacherStudents() {
     try {
       if (isRefresh) setRefreshing(true);
       
-      const response = await fetch('${API_URL}/students');
+      const response = await fetch(`${API_URL}/students');
       if (response.ok) {
         const allStudents = await response.json();
         // Filter students based on teacher's department and position
