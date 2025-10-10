@@ -13,7 +13,6 @@ function ResetPassword() {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [message, setMessage] = useState('');
   const [loading, setLoading] = useState(false);
-  const [showPassword, setShowPassword] = useState(false);
 
   const handleResetPassword = async (e) => {
     e.preventDefault();
@@ -235,38 +234,28 @@ function ResetPassword() {
           </div>
           <div style={styles.formGroup}>
             <label style={styles.label} htmlFor="newPassword">New Password</label>
-            <div style={styles.passwordContainer}>
-              <input
-                type={showPassword ? 'text' : 'password'}
-                id="newPassword"
-                placeholder="New Password"
-                value={newPassword}
-                onChange={(e) => setNewPassword(e.target.value)}
-                style={styles.input}
-                required
-                minLength="6"
-              />
-              <span style={styles.eyeIcon} onClick={() => setShowPassword(!showPassword)}>
-                {showPassword ? '🙈' : '👁️'}
-              </span>
-            </div>
+            <input
+              type="password"
+              id="newPassword"
+              placeholder="New Password"
+              value={newPassword}
+              onChange={(e) => setNewPassword(e.target.value)}
+              style={styles.input}
+              required
+              minLength="6"
+            />
           </div>
           <div style={styles.formGroup}>
             <label style={styles.label} htmlFor="confirmPassword">Confirm New Password</label>
-            <div style={styles.passwordContainer}>
-              <input
-                type={showPassword ? 'text' : 'password'}
-                id="confirmPassword"
-                placeholder="Confirm New Password"
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                style={styles.input}
-                required
-              />
-              <span style={styles.eyeIcon} onClick={() => setShowPassword(!showPassword)}>
-                {showPassword ? '🙈' : '👁️'}
-              </span>
-            </div>
+            <input
+              type="password"
+              id="confirmPassword"
+              placeholder="Confirm New Password"
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+              style={styles.input}
+              required
+            />
           </div>
           <button 
             type="submit" 
