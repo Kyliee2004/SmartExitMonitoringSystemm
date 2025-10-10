@@ -1,9 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import $1 from '/approval-logo.png';
-import $1 from '/dashboard-logo.png';
-import $1 from '/students-logo.png';
-import $1 from '/school-logo.png';
 
 function AdminHome() {
   const navigate = useNavigate();
@@ -294,7 +290,7 @@ function AdminHome() {
         </div>
         <div style={styles.buttonContainer}>
           <div className="admin-button-wrapper" style={styles.buttonWrapper}>
-            <img src={approvalLogo} alt="Approval Page" style={styles.logo} />
+            <img src="/approval-logo.png" alt="Approval Page" style={styles.logo} />
             <button
               style={styles.button}
               onClick={() => navigate('/approval')}
@@ -303,7 +299,7 @@ function AdminHome() {
             </button>
           </div>
           <div className="admin-button-wrapper" style={styles.buttonWrapper}>
-            <img src={dashboardLogo} alt="Dashboards" style={styles.logo} />
+            <img src="/dashboard-logo.png" alt="Dashboards" style={styles.logo} />
             <button
               style={styles.button}
               onClick={() => navigate('/dashboard')}
@@ -312,7 +308,7 @@ function AdminHome() {
             </button>
           </div>
           <div className="admin-button-wrapper" style={styles.buttonWrapper}>
-            <img src={studentsLogo} alt="Students List" style={styles.logo} />
+            <img src="/students-logo.png" alt="Students List" style={styles.logo} />
             <button
               style={styles.button}
               onClick={() => navigate('/students')}
@@ -321,7 +317,7 @@ function AdminHome() {
             </button>
           </div>
           <div className="admin-button-wrapper" style={styles.buttonWrapper}>
-            <img src={schoolLogo} alt="Teachers List" style={styles.logo} />
+            <img src="/school-logo.png" alt="Teachers List" style={styles.logo} />
             <button
               style={styles.button}
               onClick={() => navigate('/teachers')}
