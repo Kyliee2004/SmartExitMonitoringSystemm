@@ -1,0 +1,14 @@
+/* 
+ * Welcome.css - Minimal CSS file for Welcome component
+ * Most styles have been moved to inline styles for consistency with AdminHome.jsx
+ * This file is kept for any component-specific styles that might be needed in the future
+ */
+
+/* Global reset - keeping this for consistency */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* Any additional component-specific styles can be added here if needed */
