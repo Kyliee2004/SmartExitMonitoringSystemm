@@ -199,10 +199,6 @@ const feedbackSchema = new mongoose.Schema({
 
 const Feedback = mongoose.model('Feedback', feedbackSchema);
 
-app.listen(PORT, () => {
-  console.log(`Server is running on port ${PORT}`);
-});
-
 // Register a new student
 app.post('/students', async (req, res) => {
   try {
@@ -1985,3 +1981,10 @@ if (process.env.NODE_ENV === 'production') {
   
   console.log('✅ Keep-alive service started - pinging every 10 minutes');
 }
+
+// Start the server (must be at the end after all routes are defined)
+app.listen(PORT, () => {
+  console.log(`🚀 Server is running on port ${PORT}`);
+  console.log(`📊 Environment: ${process.env.NODE_ENV || 'development'}`);
+  console.log(`🔗 MongoDB: ${MONGODB_URI ? 'Connected' : 'Not configured'}`);
+});
