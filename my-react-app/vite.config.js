@@ -3,6 +3,7 @@ import { copyFileSync, writeFileSync } from 'fs'
 import { resolve } from 'path'
 
 export default defineConfig({
+  base: '/',
   build: {
     outDir: 'dist',
   },
@@ -23,14 +24,15 @@ export default defineConfig({
 <html>
 <head>
   <meta charset="utf-8">
-  <title>Redirecting...</title>
+  <title>Smart Exit Monitoring System</title>
   <script>
-    sessionStorage.redirect = location.href;
+    // Redirect to root with the path preserved
+    const path = window.location.pathname;
+    window.location.replace('/' + window.location.search + window.location.hash);
   </script>
-  <meta http-equiv="refresh" content="0;URL='/index.html'">
 </head>
 <body>
-  Redirecting...
+  <p>Loading...</p>
 </body>
 </html>`
           writeFileSync(resolve(__dirname, 'dist/404.html'), html404)
