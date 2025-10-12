@@ -67,7 +67,16 @@ if (!fs.existsSync('uploads')) {
 // Use MongoDB Atlas URI from environment variable, fallback to local for development
 const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://localhost:27017/sems';
 
-mongoose.connect(MONGODB_URI);
+console.log('🔌 Attempting to connect to MongoDB...');
+console.log('🔗 Connection string:', MONGODB_URI.replace(/\/\/([^:]+):([^@]+)@/, '//$1:****@')); // Hide password in logs
+
+mongoose.connect(MONGODB_URI, {
+  serverSelectionTimeoutMS: 30000, // 30 seconds timeout
+  socketTimeoutMS: 45000,
+}).catch(err => {
+  console.error('❌ MongoDB connection failed:', err.message);
+  process.exit(1);
+});
 
 const studentSchema = new mongoose.Schema({
   studentID: String,

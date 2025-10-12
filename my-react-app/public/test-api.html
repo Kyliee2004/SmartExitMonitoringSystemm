@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>API Test</title>
+</head>
+<body>
+    <h1>API Connection Test</h1>
+    <button onclick="testBackend()">Test Backend Connection</button>
+    <pre id="result"></pre>
+    
+    <script>
+        async function testBackend() {
+            const result = document.getElementById('result');
+            const backendUrl = 'https://sems-backend-d5op.onrender.com';
+            
+            result.textContent = 'Testing connection to: ' + backendUrl + '\n\n';
+            
+            try {
+                // Test 1: Check if backend is alive
+                result.textContent += 'Test 1: Checking if backend is alive...\n';
+                const response = await fetch(backendUrl + '/students/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ username: 'admin', password: 'admin123' })
+                });
+                
+                result.textContent += 'Status: ' + response.status + '\n';
+                result.textContent += 'Status Text: ' + response.statusText + '\n';
+                
+                const data = await response.text();
+                result.textContent += 'Response: ' + data + '\n';
+                
+            } catch (error) {
+                result.textContent += 'ERROR: ' + error.message + '\n';
+                result.textContent += 'Error details: ' + JSON.stringify(error, null, 2);
+            }
+        }
+    </script>
+</body>
+</html>
