@@ -19,16 +19,18 @@ export default defineConfig({
           )
           console.log('✅ _redirects file copied to dist/')
           
-          // Create 404.html that redirects to index.html for GitHub Pages/other hosts
+          // Create 404.html that preserves the current route
           const html404 = `<!DOCTYPE html>
 <html>
 <head>
   <meta charset="utf-8">
   <title>Smart Exit Monitoring System</title>
   <script>
-    // Redirect to root with the path preserved
-    const path = window.location.pathname;
-    window.location.replace('/' + window.location.search + window.location.hash);
+    // Store the current path before redirect
+    const currentPath = window.location.pathname + window.location.search + window.location.hash;
+    sessionStorage.setItem('redirectPath', currentPath);
+    // Redirect to index.html which will restore the path
+    window.location.replace('/');
   </script>
 </head>
 <body>
