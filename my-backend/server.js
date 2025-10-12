@@ -9,18 +9,27 @@ const cors = require('cors');
 const multer = require('multer');
 const path = require('path');
 
-app.use(express.json());
-
-// CORS configuration - allow all origins for mobile compatibility
+// CORS configuration - MUST be before other middleware
 app.use(cors({
   origin: '*',
-  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization'],
-  credentials: false
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS', 'PATCH'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],
+  credentials: false,
+  optionsSuccessStatus: 200
 }));
 
 // Handle preflight requests
 app.options('*', cors());
+
+// Body parser middleware
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+
+// Request logging middleware
+app.use((req, res, next) => {
+  console.log(`📨 ${req.method} ${req.path}`);
+  next();
+});
 
 app.use(express.static('uploads')); // Serve uploaded files
 
