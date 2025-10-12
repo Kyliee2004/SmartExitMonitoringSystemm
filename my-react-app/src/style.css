@@ -25,7 +25,8 @@ a:hover {
 html, body {
   margin: 0;
   padding: 0;
-  min-width: 320px;
+  width: 100%;
+  min-width: 100%;
   min-height: 100vh;
   height: 100%;
   font-family: var(--font-primary);
@@ -33,6 +34,10 @@ html, body {
   font-size: var(--font-size-base);
   line-height: var(--line-height-normal);
   box-sizing: border-box;
+  -webkit-text-size-adjust: 100%;
+  -moz-text-size-adjust: 100%;
+  -ms-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 *, *::before, *::after {
