@@ -250,9 +250,10 @@ function Login() {
           /* Mobile responsive styles */
           @media (max-width: 480px) {
             .glass-card-mobile {
-              padding: 24px 16px !important;
-              width: 95% !important;
+              padding: 20px 12px !important;
+              width: 92% !important;
               min-width: 0 !important;
+              margin: 0 auto !important;
             }
             .login-title-mobile {
               font-size: 1.3rem !important;
@@ -265,9 +266,14 @@ function Login() {
             .show-password-container {
               gap: 6px !important;
               padding-right: 0 !important;
+              margin-right: 0 !important;
+              width: 100% !important;
+              max-width: 100% !important;
             }
             .show-password-container label {
-              font-size: 13px !important;
+              font-size: 12px !important;
+              flex: 1 !important;
+              word-wrap: break-word !important;
             }
           }
         `}
