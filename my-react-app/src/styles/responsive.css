@@ -12,12 +12,14 @@ html, body {
   header,
   [class*="header"] {
     flex-direction: column !important;
-    padding: 12px !important;
-    gap: 12px !important;
+    padding: 10px 12px !important;
+    gap: 8px !important;
     align-items: flex-start !important;
     width: 100% !important;
     max-width: 100vw !important;
     box-sizing: border-box !important;
+    min-height: auto !important;
+    height: auto !important;
   }
 
   /* Header left section */
@@ -32,8 +34,10 @@ html, body {
   [class*="headerTitle"],
   [class*="header-title"],
   header h1 {
-    font-size: 16px !important;
-    line-height: 1.2 !important;
+    font-size: 15px !important;
+    line-height: 1.1 !important;
+    margin: 0 !important;
+    padding: 0 !important;
     word-wrap: break-word !important;
     max-width: 100% !important;
   }
@@ -41,8 +45,10 @@ html, body {
   [class*="headerSubtitle"],
   [class*="header-subtitle"],
   header p {
-    font-size: 11px !important;
+    font-size: 10px !important;
     margin: 2px 0 0 0 !important;
+    padding: 0 !important;
+    line-height: 1.2 !important;
     word-wrap: break-word !important;
     max-width: 100% !important;
   }
@@ -52,8 +58,10 @@ html, body {
   [class*="header-right"] {
     width: 100% !important;
     flex-direction: column !important;
-    gap: 10px !important;
+    gap: 8px !important;
     align-items: stretch !important;
+    margin: 0 !important;
+    padding: 0 !important;
   }
 
   /* Header stats */
@@ -89,16 +97,19 @@ html, body {
   [class*="headerAddButton"],
   [class*="headerRefreshButton"] {
     flex: 1 !important;
-    padding: 10px 12px !important;
-    font-size: 13px !important;
+    padding: 8px 10px !important;
+    font-size: 12px !important;
     justify-content: center !important;
+    height: auto !important;
+    min-height: 32px !important;
   }
 
   /* Back button */
   [class*="backButton"],
   [class*="back-button"] {
-    padding: 8px !important;
-    min-width: 40px !important;
+    padding: 6px !important;
+    min-width: 36px !important;
+    height: 36px !important;
   }
 }
 
