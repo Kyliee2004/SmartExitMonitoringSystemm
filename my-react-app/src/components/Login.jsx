@@ -132,8 +132,9 @@ function Login() {
       padding: '48px 32px',
       width: '90%',
       maxWidth: '450px',
-      minWidth: '350px',
+      minWidth: '280px',
       zIndex: 1,
+      boxSizing: 'border-box',
     },
     title: {
       fontSize: 'var(--font-size-2xl)',
@@ -237,15 +238,35 @@ function Login() {
             color: #2193b0;
             transform: translateY(-1px);
           }
+          
+          /* Mobile responsive styles */
+          @media (max-width: 480px) {
+            .glass-card-mobile {
+              padding: 24px 16px !important;
+              width: 95% !important;
+              min-width: 0 !important;
+            }
+            .login-title-mobile {
+              font-size: 1.3rem !important;
+              margin-bottom: 20px !important;
+            }
+            .login-input {
+              padding: 12px !important;
+              font-size: 16px !important;
+            }
+            .show-password-container {
+              flex-wrap: wrap !important;
+            }
+          }
         `}
       </style>
 
       {/* Overlay and Glass Card */}
       <div style={styles.overlay}></div>
-      <div style={styles.glassCard}>
+      <div style={styles.glassCard} className="glass-card-mobile">
         <h2 
           style={styles.title}
-          className="clickable-title"
+          className="clickable-title login-title-mobile"
           onClick={handleBack}
         >
           Smart Exit Monitoring System
@@ -267,7 +288,7 @@ function Login() {
             className="login-input"
             style={styles.input}
           />
-          <div style={styles.showPasswordContainer}>
+          <div style={styles.showPasswordContainer} className="show-password-container">
             <input
               type="checkbox"
               id="showPassword"
