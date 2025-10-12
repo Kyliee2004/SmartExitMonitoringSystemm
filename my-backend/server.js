@@ -67,10 +67,7 @@ if (!fs.existsSync('uploads')) {
 // Use MongoDB Atlas URI from environment variable, fallback to local for development
 const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://localhost:27017/sems';
 
-mongoose.connect(MONGODB_URI, {
-  useNewUrlParser: true,
-  useUnifiedTopology: true,
-});
+mongoose.connect(MONGODB_URI);
 
 const studentSchema = new mongoose.Schema({
   studentID: String,
