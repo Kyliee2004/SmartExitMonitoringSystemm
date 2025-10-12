@@ -6,6 +6,94 @@ html, body {
   max-width: 100vw;
 }
 
+/* Header Responsive Styles - Applied to all pages */
+@media (max-width: 768px) {
+  /* Header container */
+  header,
+  [class*="header"] {
+    flex-direction: column !important;
+    padding: 15px !important;
+    gap: 15px !important;
+    align-items: flex-start !important;
+  }
+
+  /* Header left section */
+  [class*="headerLeft"],
+  [class*="header-left"] {
+    width: 100% !important;
+    flex-direction: row !important;
+    gap: 10px !important;
+  }
+
+  /* Header titles */
+  [class*="headerTitle"],
+  [class*="header-title"],
+  header h1 {
+    font-size: 18px !important;
+    line-height: 1.2 !important;
+  }
+
+  [class*="headerSubtitle"],
+  [class*="header-subtitle"],
+  header p {
+    font-size: 12px !important;
+    margin: 2px 0 0 0 !important;
+  }
+
+  /* Header right section - stats and buttons */
+  [class*="headerRight"],
+  [class*="header-right"] {
+    width: 100% !important;
+    flex-direction: column !important;
+    gap: 10px !important;
+    align-items: stretch !important;
+  }
+
+  /* Header stats */
+  [class*="headerStats"],
+  [class*="header-stats"] {
+    width: 100% !important;
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+    justify-content: flex-start !important;
+  }
+
+  /* Stat items */
+  [class*="statItem"],
+  [class*="stat-item"] {
+    font-size: 12px !important;
+    padding: 6px 10px !important;
+    flex: 0 1 auto !important;
+    white-space: nowrap !important;
+  }
+
+  /* Header actions/buttons */
+  [class*="headerActions"],
+  [class*="header-actions"] {
+    width: 100% !important;
+    flex-direction: row !important;
+    gap: 8px !important;
+  }
+
+  /* Header buttons */
+  [class*="headerButton"],
+  [class*="header-button"],
+  [class*="headerAddButton"],
+  [class*="headerRefreshButton"] {
+    flex: 1 !important;
+    padding: 10px 12px !important;
+    font-size: 13px !important;
+    justify-content: center !important;
+  }
+
+  /* Back button */
+  [class*="backButton"],
+  [class*="back-button"] {
+    padding: 8px !important;
+    min-width: 40px !important;
+  }
+}
+
 /* Mobile-first responsive breakpoints */
 @media (max-width: 768px) {
   /* General layout fixes */

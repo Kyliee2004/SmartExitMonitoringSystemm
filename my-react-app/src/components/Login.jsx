@@ -179,8 +179,10 @@ function Login() {
     checkbox: {
       width: '16px',
       height: '16px',
+      minWidth: '16px',
       cursor: 'pointer',
       accentColor: '#2193b0',
+      flexShrink: 0,
     },
     checkboxLabel: {
       cursor: 'pointer',
