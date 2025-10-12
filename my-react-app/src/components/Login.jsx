@@ -168,10 +168,13 @@ function Login() {
     showPasswordContainer: {
       display: 'flex',
       alignItems: 'center',
-      gap: '10px',
+      justifyContent: 'flex-start',
+      gap: '8px',
       marginTop: '10px',
       fontSize: '14px',
       color: '#333',
+      width: '100%',
+      boxSizing: 'border-box',
     },
     checkbox: {
       width: '16px',
@@ -184,6 +187,8 @@ function Login() {
       userSelect: 'none',
       fontSize: '14px',
       color: '#333',
+      whiteSpace: 'nowrap',
+      flex: '1',
     },
     button: {
       width: '100%',
@@ -255,7 +260,11 @@ function Login() {
               font-size: 16px !important;
             }
             .show-password-container {
-              flex-wrap: wrap !important;
+              gap: 6px !important;
+              padding-right: 0 !important;
+            }
+            .show-password-container label {
+              font-size: 13px !important;
             }
           }
         `}
