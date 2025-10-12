@@ -227,6 +227,47 @@ app.get('/', (req, res) => {
   });
 });
 
+// Setup endpoint - creates default admin account (REMOVE AFTER FIRST USE!)
+app.post('/setup/create-admin', async (req, res) => {
+  try {
+    // Check if admin already exists
+    const existingAdmin = await Admin.findOne({ username: 'admin' });
+    if (existingAdmin) {
+      return res.status(400).json({ message: 'Admin account already exists!' });
+    }
+
+    // Hash password
+    const hashedPassword = await bcrypt.hash('admin123', 10);
+
+    // Create admin
+    const admin = new Admin({
+      adminID: 'ADM001',
+      firstName: 'System',
+      middleName: '',
+      lastName: 'Administrator',
+      position: 'System Admin',
+      contactNumber: '09123456789',
+      email: 'admin@sems.edu',
+      address: 'System',
+      username: 'admin',
+      password: hashedPassword,
+      profilePicture: '',
+    });
+
+    await admin.save();
+    res.json({ 
+      success: true,
+      message: 'Admin account created successfully!',
+      username: 'admin',
+      password: 'admin123',
+      warning: 'Please change the password after first login!'
+    });
+  } catch (error) {
+    console.error('Error creating admin:', error);
+    res.status(500).json({ error: error.message });
+  }
+});
+
 // API info endpoint
 app.get('/api/info', (req, res) => {
   res.json({
