@@ -2001,8 +2001,8 @@ app.put('/admin/change-password', async (req, res) => {
     }
 
     // Find the single admin account
-    console.log('Looking for admin with adminID: admin001');
-    const admin = await Admin.findOne({ adminID: 'admin001' });
+    console.log('Looking for admin with username: admin');
+    const admin = await Admin.findOne({ username: 'admin' });
     
     if (!admin) {
       console.log('Admin not found in database');
@@ -2026,7 +2026,7 @@ app.put('/admin/change-password', async (req, res) => {
 
     // Update password and store admin's preferred email
     await Admin.findOneAndUpdate(
-      { adminID: 'admin001' },
+      { username: 'admin' },
       { 
         password: hashedPassword,
         preferredEmail: adminEmail // Store the admin's preferred email for password resets
