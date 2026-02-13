@@ -401,7 +401,17 @@ app.post('/exit-requests', async (req, res) => {
     
     // Send email notifications to relevant teachers and admin
     try {
-      const { notifyTeachersAboutExitRequest, notifyAdminAboutExitRequest } = require('./emailConfig');
+      const { 
+        sendEmail, 
+        notifyTeachersAboutExitRequest, 
+        notifyAdminAboutExitRequest, 
+        emailTemplates, 
+        sendAdminApprovalNotification, 
+        notifyTeacherAboutAdminAction,
+        logAdminAction,
+        declineReasons 
+      } = require('./emailConfig');
+      const AuditLog = require('./models/AuditLog');
       await notifyTeachersAboutExitRequest(exitRequest, Teacher);
       await notifyAdminAboutExitRequest(exitRequest, Admin);
       console.log('Email notifications sent successfully');
@@ -556,10 +566,9 @@ app.get('/exit-requests/student/:studentID', async (req, res) => {
   }
 });
 
-// Update exit request status (approve/decline) - Updated for dual approval system
 app.put('/exit-requests/:id', async (req, res) => {
   try {
-    const { status, adminResponse, teacherID, teacherResponse } = req.body;
+    const { status, adminResponse, teacherID, teacherResponse, adminID } = req.body;
     
     // Get current exit request
     const currentRequest = await ExitRequest.findById(req.params.id);
@@ -570,6 +579,11 @@ app.put('/exit-requests/:id', async (req, res) => {
     let updateData = {};
     
     if (teacherID) {
+      // If admin has already declined, don't allow teacher to approve/decline
+      if (currentRequest.status === 'declined' && currentRequest.adminApproval && !currentRequest.adminApproval.approved) {
+        return res.status(400).send('This request has been declined by admin and cannot be modified');
+      }
+      
       // Teacher approval/decline
       updateData.teacherApproval = {
         approved: status === 'approved',
@@ -588,80 +602,155 @@ app.put('/exit-requests/:id', async (req, res) => {
       }
       
       updateData.approvedBy = 'teacher';
-    } else {
-      // Admin approval/decline
+    } else if (adminID) {
+      // Handle admin approval/decline
+      const isApproved = status === 'approved';
+      const adminAction = isApproved ? 'approved' : 'declined';
+      
       updateData.adminApproval = {
-        approved: status === 'approved',
-        adminResponse: adminResponse || '',
+        approved: isApproved,
+        adminID,
+        response: adminResponse || '',
         respondedAt: new Date()
       };
-      
-      // Check if teacher has already approved
-      if (currentRequest.teacherApproval && currentRequest.teacherApproval.approved && status === 'approved') {
-        updateData.status = 'fully_approved';
-      } else if (status === 'declined') {
+
+      // Admin decline takes precedence and is final
+      if (!isApproved) {
         updateData.status = 'declined';
+      } 
+      // If admin approves, check if teacher has also approved
+      else if (currentRequest.teacherApproval?.approved) {
+        updateData.status = 'fully_approved';
       } else {
         updateData.status = 'admin_approved';
       }
-      
+
       updateData.approvedBy = 'admin';
+      
+      // Log admin action
+      try {
+        const { logAdminAction } = require('./emailConfig');
+        await logAdminAction(adminID, adminAction.toUpperCase(), req.params.id, {
+          reason: adminResponse,
+          ipAddress: req.ip,
+          userAgent: req.get('user-agent')
+        });
+
+        // Save to audit log
+        const auditLog = new AuditLog({
+          adminId: adminID,
+          action: adminAction.toUpperCase(),
+          requestId: req.params.id,
+          status: updateData.status,
+          details: {
+            reason: adminResponse,
+            response: adminResponse,
+            ipAddress: req.ip,
+            userAgent: req.get('user-agent')
+          }
+        });
+        await auditLog.save();
+
+        // Send notifications
+        const student = await Student.findById(currentRequest.studentID);
+        if (student) {
+          // Notify student
+          const { sendAdminApprovalNotification } = require('./emailConfig');
+          await sendAdminApprovalNotification(
+            student.email,
+            `${student.firstName} ${student.lastName}`,
+            adminAction,
+            !isApproved ? adminResponse : '',
+            req.user?.name || 'Administrator'
+          );
+          
+          // If teacher exists, notify them as well
+          if (currentRequest.teacherID) {
+            const teacher = await Teacher.findById(currentRequest.teacherID);
+            if (teacher) {
+              const { notifyTeacherAboutAdminAction } = require('./emailConfig');
+              await notifyTeacherAboutAdminAction(
+                teacher.email,
+                teacher.name,
+                `${student.firstName} ${student.lastName}`,
+                adminAction,
+                !isApproved ? adminResponse : ''
+              );
+            }
+          }
+        }
+      } catch (error) {
+        console.error('Error in admin action processing:', error);
+        // Don't fail the request if notifications fail
+      }
+      
       // Legacy field for backward compatibility
       updateData.adminResponse = adminResponse;
+    } else {
+      return res.status(400).send('Either teacherID or adminID must be provided');
     }
     
     updateData.respondedAt = new Date();
     
-    const exitRequest = await ExitRequest.findByIdAndUpdate(
-      req.params.id,
-      updateData,
-      { new: true }
-    );
-    
-    // Send confirmation emails
-    if (teacherID) {
-      try {
-        const { sendTeacherConfirmationEmail } = require('./emailConfig');
-        const teacher = await Teacher.findOne({ teacherID });
-        
-        if (teacher && teacher.email) {
-          await sendTeacherConfirmationEmail(
-            teacher.email,
-            teacher.firstName + ' ' + teacher.lastName,
+    try {
+      const exitRequest = await ExitRequest.findByIdAndUpdate(
+        req.params.id,
+        updateData,
+        { new: true }
+      );
+      
+      if (!exitRequest) {
+        return res.status(404).send('Exit request not found after update');
+      }
+      
+      // Send confirmation emails
+      if (teacherID) {
+        try {
+          const { sendTeacherConfirmationEmail } = require('./emailConfig');
+          const teacher = await Teacher.findOne({ teacherID });
+          
+          if (teacher && teacher.email) {
+            await sendTeacherConfirmationEmail(
+              teacher.email,
+              teacher.firstName + ' ' + teacher.lastName,
+              exitRequest.firstName + ' ' + exitRequest.lastName,
+              exitRequest.studentID,
+              status,
+              teacherResponse
+            );
+            console.log('Teacher confirmation email sent successfully');
+          }
+        } catch (emailError) {
+          console.error('Error sending teacher confirmation email:', emailError);
+        }
+      }
+      
+      // Send security notification when request is fully approved
+      if (exitRequest.status === 'fully_approved') {
+        try {
+          const { sendSecurityNotificationEmail } = require('./emailConfig');
+          await sendSecurityNotificationEmail(
             exitRequest.firstName + ' ' + exitRequest.lastName,
             exitRequest.studentID,
-            status,
-            teacherResponse
+            exitRequest.course,
+            exitRequest.date,
+            exitRequest.time,
+            exitRequest.reasonForExit
           );
-          console.log('Teacher confirmation email sent successfully');
+          console.log('🛡️ Security notification sent for fully approved request');
+        } catch (emailError) {
+          console.error('Error sending security notification:', emailError);
         }
-      } catch (emailError) {
-        console.error('Error sending teacher confirmation email:', emailError);
       }
+      
+      res.send(exitRequest);
+    } catch (error) {
+      console.error('Error updating exit request:', error);
+      res.status(500).send(error);
     }
-    
-    // Send security notification when request is fully approved
-    if (exitRequest.status === 'fully_approved') {
-      try {
-        const { sendSecurityNotificationEmail } = require('./emailConfig');
-        await sendSecurityNotificationEmail(
-          exitRequest.firstName + ' ' + exitRequest.lastName,
-          exitRequest.studentID,
-          exitRequest.course,
-          exitRequest.date,
-          exitRequest.time,
-          exitRequest.reasonForExit
-        );
-        console.log('🛡️ Security notification sent for fully approved request');
-      } catch (emailError) {
-        console.error('Error sending security notification:', emailError);
-      }
-    }
-    
-    res.send(exitRequest);
   } catch (error) {
-    console.error('Error updating exit request:', error);
-    res.status(500).send(error);
+    console.error('Error in exit request update handler:', error);
+    res.status(500).send('An error occurred while processing your request');
   }
 });
 
@@ -1124,7 +1213,7 @@ app.post('/teachers', async (req, res) => {
 
     // Send welcome email to teacher (non-blocking of account creation)
     try {
-      const { sendTeacherRegistrationEmail } = require('./emailConfig');
+      const { sendTeacherRegistrationEmail, sendTeacherUpdateEmail } = require('./emailConfig');
       await sendTeacherRegistrationEmail({ ...req.body, password: plainTextPassword });
     } catch (emailErr) {
       console.error('❌ Error sending teacher registration email:', emailErr);
@@ -1176,12 +1265,21 @@ app.post('/teachers/login', async (req, res) => {
   }
 });
 
+// Import email function at the top with other requires
+const { sendTeacherUpdateEmail } = require('./emailConfig');
+
 // Update teacher information
 app.put('/teachers/:id', async (req, res) => {
   try {
     console.log('PUT /teachers/:id endpoint called with data:', req.body);
     const { id } = req.params;
     const updateData = { ...req.body };
+    
+    // Get the original teacher data before update
+    const originalTeacher = await Teacher.findById(id);
+    if (!originalTeacher) {
+      return res.status(404).send('Teacher not found');
+    }
     
     // SECURITY: Prevent updating department and position to preserve student-teacher relationships
     if (updateData.department || updateData.position) {
@@ -1209,33 +1307,44 @@ app.put('/teachers/:id', async (req, res) => {
     if (!updatedTeacher) {
       return res.status(404).send('Teacher not found');
     }
-
+    
     console.log('Teacher updated successfully:', updatedTeacher);
-
-    // Send teacher update email for changed fields (excluding password hash)
+    
+    // Send update notification email to teacher
     try {
       const { sendTeacherUpdateEmail } = require('./emailConfig');
+      
+      // Create updated fields object for email
       const updatedFields = {};
-      Object.keys(updateData).forEach((key) => {
+      Object.keys(updateData).forEach(key => {
+        // Skip password field and only include fields that actually changed
         if (key !== 'password' && originalTeacher[key] !== updateData[key]) {
           updatedFields[key] = updateData[key];
         }
       });
+      
+      // Add password change notification if password was updated
       if (updateData.password) {
         updatedFields.password = 'Password has been updated';
       }
+      
+      // Only send email if there are actual changes to report
       if (Object.keys(updatedFields).length > 0) {
+        console.log('Sending teacher update email with fields:', updatedFields);
         await sendTeacherUpdateEmail(updatedTeacher, updatedFields);
+      } else {
+        console.log('No relevant fields updated, skipping email notification');
       }
-    } catch (emailErr) {
-      console.error('❌ Error sending teacher update email:', emailErr);
+    } catch (emailError) {
+      console.error('❌ Error sending teacher update email:', emailError);
+      // Don't fail the update if email fails
     }
 
-    res.send(updatedTeacher);
-  } catch (error) {
-    console.error('Error updating teacher:', error);
-    res.status(500).send(error);
-  }
+      res.send(updatedTeacher);
+    } catch (error) {
+      console.error('Error updating teacher:', error);
+      res.status(500).send(error);
+    }
 });
 
 // Delete teacher
@@ -1305,13 +1414,31 @@ app.put('/teachers/profile/:teacherID', async (req, res) => {
     // For diffing, fetch original teacher before update
     const originalTeacher = await Teacher.findOne({ teacherID });
 
+    const oldTeacher = await Teacher.findOne({ teacherID });
+    if (!oldTeacher) {
+      return res.status(404).send('Teacher not found');
+    }
+    
     const updatedTeacher = await Teacher.findOneAndUpdate(
       { teacherID },
       updateData,
       { new: true, runValidators: true }
     );
-    if (!updatedTeacher) {
-      return res.status(404).send('Teacher not found');
+    
+    // Send update notification email (non-blocking)
+    try {
+      const updatedFields = {};
+      Object.keys(updateData).forEach(key => {
+        if (oldTeacher[key] !== updateData[key] && key !== 'password') {
+          updatedFields[key] = updateData[key];
+        }
+      });
+      
+      if (Object.keys(updatedFields).length > 0) {
+        await sendTeacherUpdateEmail(updatedTeacher.toObject(), updatedFields);
+      }
+    } catch (emailErr) {
+      console.error('❌ Error sending teacher update email (profile):', emailErr);
     }
     console.log('Teacher profile updated successfully:', updatedTeacher);
     // Send teacher update email for changed fields
@@ -1440,6 +1567,12 @@ app.put('/admins/:id', async (req, res) => {
     const { id } = req.params;
     const updateData = { ...req.body };
     
+    // Get the current admin data before updating
+    const originalAdmin = await Admin.findById(id);
+    if (!originalAdmin) {
+      return res.status(404).send('Admin not found');
+    }
+    
     // If password is provided, hash it
     if (updateData.password) {
       const hashedPassword = await bcrypt.hash(updateData.password, 10);
@@ -1454,6 +1587,34 @@ app.put('/admins/:id', async (req, res) => {
     
     if (!updatedAdmin) {
       return res.status(404).send('Admin not found');
+    }
+    
+    // Send update notification email to admin
+    try {
+      const { sendAdminUpdateEmail } = require('./emailConfig');
+      
+      // Create updated fields object for email
+      const updatedFields = {};
+      Object.keys(updateData).forEach((key) => {
+        // Skip sensitive fields and internal fields
+        if (key !== 'password' && key !== '_id' && key !== '__v' && 
+            key !== 'createdAt' && key !== 'updatedAt') {
+          updatedFields[key] = updateData[key];
+        }
+      });
+      
+      // If password was updated, add a special field to indicate this
+      if (req.body.password) {
+        updatedFields.password = '********'; // This will trigger the password update message
+      }
+      
+      if (Object.keys(updatedFields).length > 0) {
+        await sendAdminUpdateEmail(updatedAdmin, updatedFields);
+        console.log('Admin update email sent successfully');
+      }
+    } catch (emailError) {
+      console.error('Error sending admin update email:', emailError);
+      // Don't fail the request if email fails
     }
     
     console.log('Admin updated successfully:', updatedAdmin);
@@ -2058,18 +2219,21 @@ const RENDER_URL = process.env.RENDER_URL || 'https://sems-backend-d5op.onrender
 const PING_INTERVAL = 10 * 60 * 1000; // 10 minutes in milliseconds
 
 if (process.env.NODE_ENV === 'production') {
-  setInterval(async () => {
-    try {
-      const https = require('https');
-      https.get(RENDER_URL, (res) => {
-        console.log(`🏓 Keep-alive ping: ${res.statusCode}`);
-      }).on('error', (err) => {
-        console.error('❌ Keep-alive ping failed:', err.message);
-      });
-    } catch (error) {
-      console.error('❌ Keep-alive error:', error);
-    }
-  }, PING_INTERVAL);
+  const keepAlivePing = () => {
+    const https = require('https');
+    https.get(RENDER_URL, (res) => {
+      console.log(`🏓 Keep-alive ping: ${res.statusCode}`);
+      res.on('data', () => {}); // Consume the response data
+    }).on('error', (err) => {
+      console.error('❌ Keep-alive ping failed:', err.message);
+    });
+  };
+  
+  // Initial ping
+  keepAlivePing();
+  
+  // Set up interval for subsequent pings
+  setInterval(keepAlivePing, PING_INTERVAL);
   
   console.log('✅ Keep-alive service started - pinging every 10 minutes');
 }

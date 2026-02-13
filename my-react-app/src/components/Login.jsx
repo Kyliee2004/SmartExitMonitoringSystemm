@@ -129,10 +129,10 @@ function Login() {
       backdropFilter: 'blur(8px)',
       WebkitBackdropFilter: 'blur(8px)',
       border: '1px solid rgba(255,255,255,0.18)',
-      padding: window.innerWidth <= 480 ? '20px 12px' : '40px 24px',
-      width: window.innerWidth <= 480 ? '92%' : '90%',
-      maxWidth: '450px',
-      minWidth: window.innerWidth <= 480 ? '0' : '280px',
+      padding: '40px 24px',
+      width: '420px',
+      maxWidth: '420px',
+      minWidth: '420px',
       zIndex: 1,
       boxSizing: 'border-box',
       margin: '0 auto',
@@ -161,25 +161,22 @@ function Login() {
       backgroundColor: 'rgba(255, 255, 255, 0.9)',
       backdropFilter: 'blur(4px)',
       WebkitBackdropFilter: 'blur(4px)',
+      minWidth: '100%',  // Added this line to fix the width issue
     },
     passwordContainer: {
       position: 'relative',
       width: '100%',
+      marginBottom: 10,
     },
     showPasswordContainer: {
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'flex-start',
-      gap: window.innerWidth <= 480 ? '6px' : '8px',
-      marginTop: '10px',
-      marginLeft: '2px',
-      fontSize: window.innerWidth <= 480 ? '12px' : '14px',
+      gap: 4,
+      marginTop: 6,
+      marginLeft: 16,
       color: '#333',
-      width: '100%',
-      maxWidth: '100%',
-      boxSizing: 'border-box',
-      paddingRight: '0',
-      marginRight: '0',
+      width: 'auto',
     },
     checkbox: {
       width: '16px',
@@ -188,6 +185,8 @@ function Login() {
       cursor: 'pointer',
       accentColor: '#2193b0',
       flexShrink: 0,
+      display: 'inline-block',
+      margin: 0,
     },
     checkboxLabel: {
       cursor: 'pointer',
@@ -195,7 +194,6 @@ function Login() {
       fontSize: '14px',
       color: '#333',
       whiteSpace: 'nowrap',
-      flex: '1',
     },
     button: {
       width: '100%',
@@ -267,18 +265,6 @@ function Login() {
               padding: 12px !important;
               font-size: 16px !important;
             }
-            .show-password-container {
-              gap: 6px !important;
-              padding-right: 0 !important;
-              margin-right: 0 !important;
-              width: 100% !important;
-              max-width: 100% !important;
-            }
-            .show-password-container label {
-              font-size: 12px !important;
-              flex: 1 !important;
-              word-wrap: break-word !important;
-            }
           }
         `}
       </style>
@@ -310,7 +296,7 @@ function Login() {
             className="login-input"
             style={styles.input}
           />
-          <div style={styles.showPasswordContainer} className="show-password-container">
+          <div style={styles.showPasswordContainer}>
             <input
               type="checkbox"
               id="showPassword"

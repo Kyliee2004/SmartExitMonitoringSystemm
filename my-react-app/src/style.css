@@ -13,6 +13,26 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* Responsive typography: fonts adapt slightly to viewport size */
+@media (max-width: 480px) {
+  body {
+    font-size: 15px; /* base text a bit larger on small screens */
+  }
+
+  h1,
+  .page-title {
+    font-size: 1.6rem; /* clearer page titles on mobile */
+  }
+
+  input,
+  select,
+  button,
+  .login-input,
+  .login-button {
+    font-size: 1rem; /* ensure form text is readable on phones */
+  }
+}
+
 a {
   font-weight: 500;
   color: #646cff;
@@ -124,6 +144,18 @@ button:hover {
 button:focus,
 button:focus-visible {
   outline: 4px auto -webkit-focus-ring-color;
+}
+
+@media (max-width: 480px) {
+  button {
+    font-size: 1.1rem;
+  }
+  input, select {
+    font-size: 1.1rem;
+  }
+  h1, .page-title {
+    font-size: 1.8rem;
+  }
 }
 
 @media (prefers-color-scheme: light) {

@@ -1,3 +1,12 @@
+node_modules/
+dist/
+build/
+.vscode/
+.env
+.DS_Store
+uploads/
+npm-debug.log
+yarn-error.log
 # Dependencies
 node_modules/
 my-backend/node_modules/

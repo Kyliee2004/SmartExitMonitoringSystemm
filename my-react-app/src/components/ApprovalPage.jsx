@@ -1,67 +1,70 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import API_URL from '../config';
 import { useNavigate } from 'react-router-dom';
 import FormEditor from './FormEditor';
+import { FaCheck, FaTimes, FaTrash, FaUserGraduate, FaChalkboardTeacher, FaUserTie, FaClipboardCheck, FaHistory, FaFilter, FaDownload } from 'react-icons/fa';
+
+// Common decline reasons
+const DECLINE_REASONS = [
+  { id: 'insufficient_info', label: 'Insufficient Information' },
+  { id: 'invalid_reason', label: 'Invalid Reason for Exit' },
+  { id: 'missing_docs', label: 'Missing Required Documents' },
+  { id: 'not_eligible', label: 'Not Eligible at This Time' },
+  { id: 'other', label: 'Other (Specify Below)' }
+];
 
 function ApprovalPage() {
   const navigate = useNavigate();
   const [exitRequests, setExitRequests] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedRequest, setSelectedRequest] = useState(null);
+  const [selectedRequests, setSelectedRequests] = useState(new Set());
   const [showModal, setShowModal] = useState(false);
   const [showClearConfirm, setShowClearConfirm] = useState(false);
   const [showFormEditor, setShowFormEditor] = useState(false);
+  const [showBulkActions, setShowBulkActions] = useState(false);
+  const [filters, setFilters] = useState({
+    status: 'all',
+    dateFrom: '',
+    dateTo: '',
+    search: ''
+  });
+  const [adminResponse, setAdminResponse] = useState('');
+  const [selectedDeclineReason, setSelectedDeclineReason] = useState('');
+  const [customDeclineReason, setCustomDeclineReason] = useState('');
+  const [showDeclineForm, setShowDeclineForm] = useState(false);
+  const declineFormRef = useRef(null);
 
-  // EMERGENCY SECURITY: Immediate access control for admin approval page
+  // Check admin access with better loading state
   useEffect(() => {
-    const emergencyAccessCheck = () => {
-      console.log('🚨 EMERGENCY ACCESS CHECK FOR ADMIN APPROVAL PAGE');
+    const checkAdminAccess = async () => {
+      console.log('� Checking admin access...');
+      setLoading(true);
+      
+      // Small delay to ensure localStorage is properly set
+      await new Promise(resolve => setTimeout(resolve, 100));
       
       const userType = localStorage.getItem('userType');
       const userData = localStorage.getItem('userData');
-      const allLocalStorage = {};
       
-      // Get all localStorage data for debugging
-      for (let i = 0; i < localStorage.length; i++) {
-        const key = localStorage.key(i);
-        allLocalStorage[key] = localStorage.getItem(key);
-      }
+      console.log('🔍 Current user type:', userType);
       
-      console.log('🔍 COMPLETE LOCALSTORAGE DUMP:', allLocalStorage);
-      console.log('🔍 User Type:', userType);
-      console.log('🔍 User Data:', userData);
-      
-      // IMMEDIATE BLOCK: If not explicitly admin, redirect immediately
       if (userType !== 'admin') {
-        console.error('🚨 BLOCKING NON-ADMIN ACCESS TO APPROVAL PAGE');
-        console.error('🚨 Detected user type:', userType);
+        console.warn('⚠️ Unauthorized access detected. User type:', userType);
         
-        // Show alert and redirect immediately
-        alert(`UNAUTHORIZED ACCESS BLOCKED!\nYou are logged in as: ${userType || 'unknown'}\nThis page is for ADMINS ONLY.\nRedirecting you to the correct page...`);
+        // Show feedback to user
+        alert(`You need to be logged in as an admin to access this page.\n\nYou are currently logged in as: ${userType || 'Guest'}\n\nRedirecting to login...`);
         
-        // Force immediate redirect with multiple methods
-        setTimeout(() => {
-          window.location.href = '/student-dashboard';
-        }, 100);
-        
-        // Also try React Router navigation as backup
-        setTimeout(() => {
-          navigate('/student-dashboard');
-        }, 200);
-        
-        // And try direct URL change as final backup
-        setTimeout(() => {
-          window.location.replace('/student-dashboard');
-        }, 500);
-        
+        // Use React Router for navigation
+        navigate('/login');
         return;
       }
       
-      console.log('✅ Admin access confirmed');
+      console.log('✅ Admin access verified');
+      setLoading(false);
     };
     
-    // Run immediately when component mounts
-    emergencyAccessCheck();
+    checkAdminAccess();
   }, [navigate]);
 
   useEffect(() => {
@@ -83,31 +86,45 @@ function ApprovalPage() {
       const timestamp = Date.now();
       const response = await fetch(`${API_URL}/exit-requests?t=${timestamp}`, {
         method: 'GET',
+        // Removed credentials: 'include' as it requires specific CORS headers
         headers: {
-          'Cache-Control': 'no-cache',
-          'Pragma': 'no-cache'
+          'Content-Type': 'application/json',
+          // Only include token if it exists to prevent errors
+          ...(localStorage.getItem('token') && { 'Authorization': `Bearer ${localStorage.getItem('token')}` })
         }
       });
       
-      const data = await response.json();
-      console.log('🔄 FETCHED:', data.length, 'exit requests');
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
       
-      setExitRequests(data);
+      const data = await response.json();
+      console.log('🔄 FETCHED exit requests:', data);
+      
+      setExitRequests(Array.isArray(data) ? data : []);
       setLoading(false);
     } catch (error) {
-      console.error('Error fetching exit requests:', error);
+      console.error('❌ Error fetching exit requests:', error);
+      alert(`Failed to load exit requests: ${error.message}. Please check your connection and try again.`);
       setLoading(false);
+      setExitRequests([]); // Ensure we have an empty array on error
     }
   };
 
-  const handleApproval = async (requestId, status, adminResponse) => {
+  const handleApproval = async (requestId, status, responseText = '') => {
     try {
       const response = await fetch(`${API_URL}/exit-requests/${requestId}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
+          'Authorization': `Bearer ${localStorage.getItem('token')}`
         },
-        body: JSON.stringify({ status, adminResponse }),
+        body: JSON.stringify({ 
+          status: status === 'approved' ? 'admin_approved' : 'declined',
+          adminResponse: responseText,
+          declineReason: status === 'declined' ? selectedDeclineReason : undefined,
+          customDeclineReason: status === 'declined' && selectedDeclineReason === 'other' ? customDeclineReason : undefined
+        }),
       });
 
       if (response.ok) {
@@ -115,29 +132,41 @@ function ApprovalPage() {
         
         // Add to admin dashboard only if fully approved or declined
         if (updatedRequest.status === 'fully_approved' || updatedRequest.status === 'declined') {
-          await addToAdminDashboard(requestId, updatedRequest.status, adminResponse);
+          await addToAdminDashboard(requestId, updatedRequest.status, responseText);
         }
         
-        // Refresh the list
-        fetchExitRequests();
+        // Refresh the list and clear selections
+        await fetchExitRequests();
+        setSelectedRequests(prev => {
+          const newSet = new Set(prev);
+          newSet.delete(requestId);
+          if (newSet.size === 0) setShowBulkActions(false);
+          return newSet;
+        });
         
-        // Show appropriate message based on dual approval status
-        if (updatedRequest.status === 'fully_approved') {
-          alert('Exit request fully approved! Both admin and teacher have approved.');
-        } else if (updatedRequest.status === 'admin_approved') {
-          alert('Admin approval recorded! Waiting for teacher approval.');
-        } else if (updatedRequest.status === 'declined') {
-          alert('Exit request declined.');
-        }
+        // Show success notification
+        const successMessage = status === 'declined' 
+          ? 'Exit request has been declined. This action is final.'
+          : updatedRequest.status === 'fully_approved'
+            ? 'Exit request fully approved! Both admin and teacher have approved.'
+            : 'Admin approval recorded! Waiting for teacher approval.';
+            
+        alert(successMessage);
         
+        // Close modals and reset form
         setShowModal(false);
+        setShowDeclineForm(false);
         setSelectedRequest(null);
+        setAdminResponse('');
+        setSelectedDeclineReason('');
+        setCustomDeclineReason('');
       } else {
-        alert('Failed to update request status.');
+        const errorData = await response.json();
+        throw new Error(errorData.message || 'Failed to update request status');
       }
     } catch (error) {
       console.error('Error updating request:', error);
-      alert('Error updating request status.');
+      alert(`Error: ${error.message || 'Failed to update request status'}`);
     }
   };
 
@@ -249,37 +278,191 @@ function ApprovalPage() {
     }
   };
 
-  const getStatusDisplayText = (status) => {
-    switch (status) {
-      case 'pending': return 'Pending';
-      case 'admin_approved': return 'Admin Approved';
-      case 'teacher_approved': return 'Teacher Approved';
-      case 'fully_approved': return 'Fully Approved';
-      case 'approved': return 'Approved'; // Legacy support
-      case 'declined': return 'Declined';
-      default: return status;
+  // Filter and sort requests based on current filters
+  const filteredRequests = exitRequests.filter(request => {
+    // Status filter
+    if (filters.status !== 'all' && request.status !== filters.status) {
+      return false;
     }
+    
+    // Date range filter
+    if (filters.dateFrom && new Date(request.date) < new Date(filters.dateFrom)) {
+      return false;
+    }
+    if (filters.dateTo && new Date(request.date) > new Date(filters.dateTo + 'T23:59:59')) {
+      return false;
+    }
+    
+    // Search filter
+    if (filters.search) {
+      const searchLower = filters.search.toLowerCase();
+      const studentName = `${request.firstName} ${request.lastName}`.toLowerCase();
+      const teacherName = request.teacherName ? request.teacherName.toLowerCase() : '';
+      const reason = request.reasonForExit ? request.reasonForExit.toLowerCase() : '';
+      
+      if (!studentName.includes(searchLower) && 
+          !teacherName.includes(searchLower) && 
+          !reason.includes(searchLower) &&
+          !request.studentID?.toLowerCase().includes(searchLower)) {
+        return false;
+      }
+    }
+    
+    return true;
+  }).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+  // Toggle request selection for bulk actions
+  const toggleRequestSelection = (requestId) => {
+    setSelectedRequests(prev => {
+      const newSet = new Set(prev);
+      if (newSet.has(requestId)) {
+        newSet.delete(requestId);
+      } else {
+        newSet.add(requestId);
+      }
+      setShowBulkActions(newSet.size > 0);
+      return newSet;
+    });
+  };
+
+  // Toggle select all requests
+  const toggleSelectAll = () => {
+    if (selectedRequests.size === filteredRequests.length) {
+      setSelectedRequests(new Set());
+      setShowBulkActions(false);
+    } else {
+      setSelectedRequests(new Set(filteredRequests.map(req => req._id)));
+      setShowBulkActions(true);
+    }
+  };
+
+  // Handle bulk approval/decline
+  const handleBulkAction = async (action) => {
+    if (selectedRequests.size === 0) return;
+    
+    if (action === 'decline') {
+      setShowDeclineForm(true);
+      return;
+    }
+    
+    const confirmed = window.confirm(
+      `Are you sure you want to ${action === 'approve' ? 'approve' : 'decline'} ${selectedRequests.size} selected request(s)?`
+    );
+    
+    if (confirmed) {
+      const promises = Array.from(selectedRequests).map(requestId => 
+        handleApproval(requestId, action)
+      );
+      
+      try {
+        await Promise.all(promises);
+        setSelectedRequests(new Set());
+        setShowBulkActions(false);
+      } catch (error) {
+        console.error('Error processing bulk action:', error);
+      }
+    }
+  };
+
+  // Handle export to CSV
+  const handleExportCSV = () => {
+    const headers = [
+      'Student ID', 'Student Name', 'Grade', 'Section', 'Exit Date', 'Exit Time',
+      'Reason', 'Status', 'Admin Response', 'Teacher Response', 'Submitted At'
+    ];
+    
+    const csvContent = [
+      headers.join(','),
+      ...filteredRequests.map(request => {
+        const adminResponse = request.adminApproval?.response || '';
+        const teacherResponse = request.teacherApproval?.response || '';
+        const status = getStatusDisplayText(request.status);
+        
+        return [
+          `"${request.studentID || ''}"`,
+          `"${request.firstName} ${request.lastName}"`,
+          `"${request.grade || ''}"`,
+          `"${request.section || ''}"`,
+          `"${request.date || ''}"`,
+          `"${request.time || ''}"`,
+          `"${request.reasonForExit || ''}"`,
+          `"${status}"`,
+          `"${adminResponse.replace(/"/g, '""')}"`,
+          `"${teacherResponse.replace(/"/g, '""')}"`,
+          `"${new Date(request.createdAt).toLocaleString()}"`
+        ].join(',');
+      })
+    ].join('\n');
+    
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.setAttribute('href', url);
+    link.setAttribute('download', `exit-requests-${new Date().toISOString().split('T')[0]}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
+  // Get status display text with icons
+  const getStatusDisplayText = (status) => {
+    const statusData = getApprovalStatus({ status, adminApproval: {}, teacherApproval: {} });
+    return (
+      <span style={{ color: statusData.color, display: 'flex', alignItems: 'center', gap: '5px' }}>
+        {statusData.icon} {statusData.text}
+      </span>
+    );
   };
 
   const getApprovalStatus = (request) => {
     const adminApproved = request.adminApproval?.approved || false;
     const teacherApproved = request.teacherApproval?.approved || false;
+    const isDeclined = request.status === 'declined';
+    const declinedByAdmin = isDeclined && request.adminApproval && !request.adminApproval.approved;
     
-    if (request.status === 'declined') {
-      return { text: 'Declined', color: '#f44336', icon: '❌' };
+    if (isDeclined) {
+      return { 
+        text: declinedByAdmin ? 'Declined by Admin' : 'Declined', 
+        color: '#f44336', 
+        icon: '❌',
+        tooltip: declinedByAdmin ? 'This request was declined by an admin and cannot be modified' : 'This request was declined'
+      };
     }
     
     if (adminApproved && teacherApproved) {
-      return { text: 'Fully Approved', color: '#4caf50', icon: '✅' };
+      return { 
+        text: 'Fully Approved', 
+        color: '#4caf50', 
+        icon: '✅',
+        tooltip: 'Approved by both admin and teacher'
+      };
     } else if (adminApproved) {
-      return { text: 'Admin Approved', color: '#2196f3', icon: '👨‍💼' };
+      return { 
+        text: 'Admin Approved', 
+        color: '#2196f3', 
+        icon: '👨‍💼',
+        tooltip: 'Waiting for teacher approval'
+      };
     } else if (teacherApproved) {
-      return { text: 'Teacher Approved', color: '#9c27b0', icon: '👨‍🏫' };
+      return { 
+        text: 'Teacher Approved', 
+        color: '#9c27b0', 
+        icon: '👨‍🏫',
+        tooltip: 'Waiting for admin approval'
+      };
     } else {
-      return { text: 'Pending', color: '#ffa500', icon: '⏳' };
+      return { 
+        text: 'Pending Review', 
+        color: '#ffa500', 
+        icon: '⏳',
+        tooltip: 'Waiting for admin review'
+      };
     }
   };
 
+  // Responsive styles
+  const isMobile = window.innerWidth <= 768; // Check if mobile view
+  
   const styles = {
     root: {
       backgroundColor: '#f5f7fa',
@@ -290,21 +473,31 @@ function ApprovalPage() {
     header: {
       backgroundColor: '#2c3e50',
       color: 'white',
-      padding: '20px 40px',
+      padding: isMobile ? '12px 15px' : '20px 40px',
       display: 'flex',
+      flexDirection: isMobile ? 'column' : 'row',
+      flexWrap: 'wrap',
+      gap: isMobile ? '12px' : '20px',
       justifyContent: 'space-between',
-      alignItems: 'center',
+      alignItems: isMobile ? 'stretch' : 'center',
       boxShadow: '0 2px 10px rgba(0,0,0,0.1)',
+      position: 'relative',
+      width: '100%',
+      boxSizing: 'border-box',
     },
     headerLeft: {
       display: 'flex',
       alignItems: 'center',
-      gap: '20px',
+      gap: isMobile ? '12px' : '20px',
+      flex: isMobile ? '1 1 100%' : '0 1 auto',
+      minWidth: 0, // Allows text truncation
     },
-    headerTitle: {
-      fontSize: '24px',
+    modalTitle: {
+      fontSize: isMobile ? '18px' : '20px',
       fontWeight: 'bold',
-      margin: 0,
+      marginBottom: isMobile ? '15px' : '20px',
+      color: '#2c3e50',
+      lineHeight: '1.3',
     },
     headerSubtitle: {
       fontSize: '14px',
@@ -313,26 +506,44 @@ function ApprovalPage() {
     },
     headerRight: {
       display: 'flex',
+      flexDirection: isMobile ? 'row' : 'row',
+      flexWrap: 'wrap',
       alignItems: 'center',
-      gap: '15px',
+      gap: isMobile ? '8px' : '15px',
+      width: isMobile ? '100%' : 'auto',
+      justifyContent: isMobile ? 'space-between' : 'flex-end',
     },
     headerStats: {
       display: 'flex',
-      gap: '20px',
-      fontSize: '14px',
+      gap: isMobile ? '6px' : '12px',
+      flexWrap: 'wrap',
+      width: isMobile ? '100%' : 'auto',
+      overflowX: 'auto',
+      paddingBottom: isMobile ? '4px' : '0',
+      WebkitOverflowScrolling: 'touch',
+      msOverflowStyle: 'none',  // Hide scrollbar in IE/Edge
+      scrollbarWidth: 'none',   // Hide scrollbar in Firefox
+    },
+    // Hide scrollbar in Chrome/Safari
+    'headerStats::-webkit-scrollbar': {
+      display: 'none',
     },
     statItem: {
       display: 'flex',
       alignItems: 'center',
-      gap: '5px',
-      padding: '5px 10px',
+      gap: '4px',
+      padding: '4px 8px',
       backgroundColor: 'rgba(255,255,255,0.1)',
-      borderRadius: '15px',
+      borderRadius: '12px',
+      whiteSpace: 'nowrap',
+      fontSize: isMobile ? '12px' : '14px',
+      flexShrink: 0, // Prevents items from shrinking
     },
     container: {
-      padding: '30px 40px',
+      padding: isMobile ? '10px' : '20px',
       maxWidth: '1400px',
       margin: '0 auto',
+      overflowX: 'auto', // Allow horizontal scrolling on small screens
     },
     title: {
       fontSize: '28px',
@@ -351,17 +562,24 @@ function ApprovalPage() {
     table: {
       width: '100%',
       borderCollapse: 'collapse',
+      marginTop: '20px',
+      backgroundColor: 'white',
+      borderRadius: '8px',
+      overflow: 'hidden',
+      boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
+      minWidth: isMobile ? '600px' : '100%', // Ensure table is scrollable on mobile
     },
     tableHeader: {
       backgroundColor: '#f8f9fa',
       borderBottom: '2px solid #e9ecef',
     },
     th: {
-      padding: '16px 12px',
+      backgroundColor: '#2c3e50',
+      color: 'white',
+      padding: isMobile ? '10px 8px' : '12px',
       textAlign: 'left',
+      fontSize: isMobile ? '12px' : '14px',
       fontWeight: '600',
-      fontSize: '14px',
-      color: '#495057',
       borderBottom: '1px solid #dee2e6',
       whiteSpace: 'nowrap',
     },
@@ -374,11 +592,10 @@ function ApprovalPage() {
       backgroundColor: '#f8f9fa',
     },
     td: {
-      padding: '16px 12px',
-      fontSize: '14px',
-      color: '#333',
-      borderBottom: '1px solid #f1f3f4',
+      padding: isMobile ? '10px 8px' : '12px',
+      borderBottom: '1px solid #e0e0e0',
       verticalAlign: 'middle',
+      fontSize: isMobile ? '12px' : '14px',
     },
     profileCell: {
       display: 'flex',
@@ -464,226 +681,230 @@ function ApprovalPage() {
       cursor: 'pointer',
       fontSize: '14px',
     },
-    noRequests: {
-      textAlign: 'center',
-      padding: '40px',
-      color: '#666',
-      fontSize: '18px',
-    },
-    // Modal styles
-    modalOverlay: {
-      position: 'fixed',
-      top: 0,
-      left: 0,
-      right: 0,
-      bottom: 0,
-      backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    actionButton: {
+      padding: isMobile ? '10px 12px' : '8px 15px',
+      borderRadius: '6px',
+      border: 'none',
+      cursor: 'pointer',
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
-      zIndex: 1000,
+      gap: '8px',
+      fontWeight: '600',
+      transition: 'all 0.2s',
+      fontSize: isMobile ? '12px' : '14px',
+      minWidth: isMobile ? 'auto' : '120px',
+      flex: isMobile ? '1 1 auto' : '0 0 auto',
+      whiteSpace: 'nowrap',
+      minHeight: '36px',
     },
-    modal: {
-      backgroundColor: 'white',
-      borderRadius: '15px',
-      padding: '30px',
-      maxWidth: '700px',
-      width: '90%',
-      maxHeight: '90vh',
-      overflowY: 'auto',
-      boxShadow: '0 10px 30px rgba(0, 0, 0, 0.3)',
+    actionButtonIcon: {
+      flexShrink: 0,
     },
-    modalHeader: {
+    bulkActionBar: {
+      backgroundColor: '#e3f2fd',
+      padding: '12px 20px',
+      margin: '0 0 20px 0',
+      borderRadius: '8px',
       display: 'flex',
       justifyContent: 'space-between',
       alignItems: 'center',
-      marginBottom: '20px',
-      borderBottom: '2px solid #eee',
-      paddingBottom: '15px',
+      border: '1px solid #bbdefb',
+      boxShadow: '0 2px 4px rgba(0,0,0,0.05)'
     },
-    modalTitle: {
-      fontSize: '24px',
-      fontWeight: 'bold',
-      color: '#333',
-    },
-    closeButton: {
-      background: 'none',
-      border: 'none',
-      fontSize: '24px',
-      cursor: 'pointer',
-      color: '#666',
-    },
-    detailRow: {
+    bulkActionInfo: {
+      fontWeight: '500',
+      color: '#0d47a1',
       display: 'flex',
-      justifyContent: 'space-between',
-      marginBottom: '15px',
-      padding: '10px 0',
-      borderBottom: '1px solid #f0f0f0',
+      alignItems: 'center',
+      gap: '8px'
     },
-    detailLabel: {
-      fontWeight: '600',
-      color: '#333',
-      minWidth: '150px',
+    bulkActionButtons: {
+      display: 'flex',
+      gap: '10px'
+    },
+    bulkActionButton: {
+      padding: '8px 16px',
+      borderRadius: '6px',
+      border: 'none',
+      color: 'white',
+      fontWeight: '500',
+      cursor: 'pointer',
+      display: 'flex',
+      alignItems: 'center',
+      gap: '6px',
+      fontSize: '14px',
+      transition: 'all 0.2s',
+      ':hover': {
+        opacity: 0.9,
+        transform: 'translateY(-1px)'
+      }
+    },
+    filtersContainer: {
+      backgroundColor: 'white',
+      padding: '15px 20px',
+      borderRadius: '8px',
+      marginBottom: '20px',
+      display: 'flex',
+      flexWrap: 'wrap',
+      gap: '15px',
+      alignItems: 'center',
+      boxShadow: '0 2px 4px rgba(0,0,0,0.05)'
+    },
+    filterGroup: {
+      display: 'flex',
+      alignItems: 'center',
+      gap: '8px'
+    },
+    filterLabel: {
+      fontSize: '14px',
+      color: '#555',
+      whiteSpace: 'nowrap'
+    },
+    filterSelect: {
+      padding: '8px 12px',
+      borderRadius: '6px',
+      border: '1px solid #ddd',
+      backgroundColor: 'white',
+      fontSize: '14px',
+      minWidth: '150px'
+    },
+    filterInput: {
+      padding: '8px 12px',
+      borderRadius: '6px',
+      border: '1px solid #ddd',
+      fontSize: '14px',
+      width: '140px'
+    },
+    searchContainer: {
+      position: 'relative',
+      flex: '1',
+      maxWidth: '300px',
+      marginLeft: 'auto'
+    },
+    searchInput: {
+      width: '100%',
+      padding: '8px 12px 8px 35px',
+      borderRadius: '6px',
+      border: '1px solid #ddd',
+      fontSize: '14px',
+      ':focus': {
+        outline: 'none',
+        borderColor: '#4a90e2',
+        boxShadow: '0 0 0 2px rgba(74, 144, 226, 0.2)'
+      }
+    },
+    searchIcon: {
+      position: 'absolute',
+      left: '10px',
+      top: '50%',
+      transform: 'translateY(-50%)',
+      color: '#777'
+    },
+    exportButton: {
+      padding: '8px 16px',
+      borderRadius: '6px',
+      border: '1px solid #4caf50',
+      backgroundColor: '#e8f5e9',
+      color: '#2e7d32',
+      fontWeight: '500',
+      cursor: 'pointer',
+      display: 'flex',
+      alignItems: 'center',
+      gap: '6px',
+      fontSize: '14px',
+      transition: 'all 0.2s',
+      ':hover': {
+        backgroundColor: '#c8e6c9'
+      }
+    },
+    clearFiltersButton: {
+      padding: '8px 16px',
+      borderRadius: '6px',
+      border: '1px solid #9e9e9e',
+      backgroundColor: '#f5f5f5',
+      color: '#424242',
+      fontWeight: '500',
+      cursor: 'pointer',
+      fontSize: '14px',
+      transition: 'all 0.2s',
+      ':hover': {
+        backgroundColor: '#e0e0e0'
+      }
+    },
+    detailGrid: {
+      display: 'grid',
+      gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))',
+      gap: '20px',
+      marginBottom: '20px'
+    },
+    detailItem: {
+      marginBottom: '15px'
     },
     detailValue: {
-      color: '#666',
-      textAlign: 'right',
-      flex: 1,
-    },
-    modalActions: {
-      marginTop: '30px',
-      paddingTop: '20px',
-      borderTop: '2px solid #eee',
+      marginTop: '5px',
+      padding: '10px',
+      backgroundColor: '#f9f9f9',
+      borderRadius: '6px',
+      borderLeft: '3px solid #4a90e2',
       display: 'flex',
-      gap: '15px',
-      justifyContent: 'center',
+      alignItems: 'center'
     },
-    headerActions: {
+    reasonBox: {
+      padding: '12px',
+      backgroundColor: '#f5f5f5',
+      borderRadius: '6px',
+      borderLeft: '3px solid #ff9800',
+      whiteSpace: 'pre-line',
+      lineHeight: '1.5'
+    },
+    declineReasons: {
       display: 'flex',
+      flexDirection: 'column',
       gap: '10px',
+      margin: '15px 0'
     },
-    headerRefreshButton: {
-      backgroundColor: 'rgba(255,255,255,0.1)',
-      border: 'none',
-      color: 'white',
-      cursor: 'pointer',
-      padding: '8px',
+    reasonLabel: {
+      display: 'flex',
+      alignItems: 'center',
+      padding: '10px',
       borderRadius: '6px',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      transition: 'background-color 0.2s',
-    },
-    headerClearButton: {
-      backgroundColor: 'rgba(231,76,60,0.8)',
-      border: 'none',
-      color: 'white',
+      border: '1px solid #e0e0e0',
       cursor: 'pointer',
-      padding: '8px',
-      borderRadius: '6px',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      transition: 'background-color 0.2s',
-    },
-    backButton: {
-      position: 'absolute',
-      top: '20px',
-      left: '20px',
-      width: '50px',
-      height: '50px',
-      cursor: 'pointer',
-      backgroundColor: '#4a90e2',
-      color: 'white',
-      border: 'none',
-      borderRadius: '50%',
-      boxShadow: '0 4px 8px rgba(0, 0, 0, 0.2)',
-      transition: 'all 0.3s ease',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-    },
-    profilePicture: {
-      width: '50px',
-      height: '50px',
-      borderRadius: '50%',
-      objectFit: 'cover',
-    },
-    defaultProfilePicture: {
-      width: '50px',
-      height: '50px',
-      borderRadius: '50%',
-      backgroundColor: '#e0e0e0',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      fontSize: '24px',
-      color: '#666',
-    },
-    // Professional Confirmation Modal Styles
-    confirmModal: {
-      backgroundColor: 'white',
-      borderRadius: '16px',
-      padding: '0',
-      maxWidth: '480px',
-      width: '90%',
-      boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)',
-      border: '1px solid #f3f4f6',
-    },
-    confirmModalHeader: {
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'space-between',
-      padding: '24px 24px 0 24px',
-    },
-    warningIconContainer: {
-      width: '48px',
-      height: '48px',
-      borderRadius: '50%',
-      backgroundColor: '#fef3c7',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      marginBottom: '16px',
-    },
-    confirmModalContent: {
-      padding: '24px',
-      textAlign: 'center',
-    },
-    confirmModalTitle: {
-      fontSize: '20px',
-      fontWeight: '600',
-      color: '#111827',
-      margin: '0 0 12px 0',
-      lineHeight: '1.25',
-    },
-    confirmModalText: {
-      fontSize: '14px',
-      color: '#6b7280',
-      lineHeight: '1.5',
-      margin: '0 0 24px 0',
-    },
-    confirmModalActions: {
-      display: 'flex',
-      gap: '12px',
-      justifyContent: 'center',
-    },
-    cancelButton: {
-      padding: '10px 20px',
-      backgroundColor: '#f9fafb',
-      color: '#374151',
-      border: '1px solid #d1d5db',
-      borderRadius: '8px',
-      cursor: 'pointer',
-      fontSize: '14px',
-      fontWeight: '500',
       transition: 'all 0.2s',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-    },
-    clearHistoryButton: {
-      padding: '10px 20px',
-      backgroundColor: '#dc2626',
-      color: 'white',
-      border: 'none',
-      borderRadius: '8px',
-      cursor: 'pointer',
-      fontSize: '14px',
-      fontWeight: '500',
-      transition: 'all 0.2s',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
+      ':hover': {
+        backgroundColor: '#f5f5f5',
+        borderColor: '#bdbdbd'
+      }
     },
   };
 
   if (loading) {
     return (
-      <div style={styles.root}>
-        <div style={styles.container}>
-          <div style={styles.noRequests}>Loading exit requests...</div>
-        </div>
+      <div style={{
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        height: '100vh',
+        backgroundColor: '#f5f5f5',
+        color: '#333',
+        fontFamily: 'Arial, sans-serif'
+      }}>
+        <div style={{
+          width: '50px',
+          height: '50px',
+          border: '5px solid #f3f3f3',
+          borderTop: '5px solid #3498db',
+          borderRadius: '50%',
+          animation: 'spin 1s linear infinite',
+          marginBottom: '20px'
+        }}></div>
+        <h2>Verifying Admin Access...</h2>
+        <p>Please wait while we check your permissions.</p>
+        <style>{
+          `@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }`
+        }</style>
       </div>
     );
   }

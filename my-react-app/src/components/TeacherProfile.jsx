@@ -8,7 +8,7 @@ function TeacherProfile() {
   const [isEditing, setIsEditing] = useState(false);
   const [editForm, setEditForm] = useState({});
   const [loading, setLoading] = useState(true);
-  const [message, setMessage] = useState('');
+  const [message, setMessage] = useState({ text: '', type: '' });
   const [selectedImage, setSelectedImage] = useState(null);
   const [imagePreview, setImagePreview] = useState(null);
 
@@ -65,7 +65,7 @@ function TeacherProfile() {
 
   const handleEdit = () => {
     setIsEditing(true);
-    setMessage('');
+    setMessage({ text: '', type: '' });
   };
 
   const handleCancel = () => {
@@ -85,7 +85,7 @@ function TeacherProfile() {
       newPassword: '',
       confirmPassword: ''
     });
-    setMessage('');
+    setMessage({ text: '', type: '' });
   };
 
   const handleSubmit = async (e) => {
@@ -94,15 +94,15 @@ function TeacherProfile() {
     // validate password change
     if (editForm.newPassword || editForm.confirmPassword) {
       if (!editForm.currentPassword) {
-        setMessage('Current password is required to change password');
+        setMessage({ text: 'Current password is required to change password', type: 'error' });
         return;
       }
       if (editForm.newPassword !== editForm.confirmPassword) {
-        setMessage('New passwords do not match');
+        setMessage({ text: 'New passwords do not match', type: 'error' });
         return;
       }
       if (editForm.newPassword.length < 6) {
-        setMessage('New password must be at least 6 characters long');
+        setMessage({ text: 'New password must be at least 6 characters long', type: 'error' });
         return;
       }
     }
@@ -128,7 +128,10 @@ function TeacherProfile() {
         const updated = await resp.json();
         setTeacherData(updated);
         setIsEditing(false);
-        setMessage('Profile updated successfully!');
+        setMessage({ 
+          text: 'Teacher account updated successfully!', 
+          type: 'success' 
+        });
 
         // clear password fields
         setEditForm(prev => ({
@@ -143,11 +146,17 @@ function TeacherProfile() {
         localStorage.setItem('userData', JSON.stringify(newUserData));
       } else {
         const err = await resp.text();
-        setMessage(err || 'Failed to update profile');
+        setMessage({ 
+          text: err || 'Failed to update profile', 
+          type: 'error' 
+        });
       }
     } catch (err) {
       console.error('Error updating teacher profile:', err);
-      setMessage('Error updating profile. Please try again.');
+      setMessage({ 
+        text: 'Error updating profile. Please try again.', 
+        type: 'error' 
+      });
     }
   };
 
@@ -216,8 +225,32 @@ function TeacherProfile() {
     successBtn: { padding: '12px 24px', backgroundColor: '#4caf50', color: 'white', border: 'none', borderRadius: '8px', cursor: 'pointer', fontSize: '16px', fontWeight: '600' },
     neutralBtn: { padding: '12px 24px', backgroundColor: '#666', color: 'white', border: 'none', borderRadius: '8px', cursor: 'pointer', fontSize: '16px', fontWeight: '600' },
     message: { gridColumn: '1 / -1', padding: '15px', borderRadius: '8px', textAlign: 'center', fontWeight: '600', marginTop: '15px' },
-    successMessage: { backgroundColor: '#d4edda', color: '#155724', border: '1px solid #c3e6cb' },
-    errorMessage: { backgroundColor: '#f8d7da', color: '#721c24', border: '1px solid #f5c6cb' },
+    successMessage: { 
+      backgroundColor: '#d4edda', 
+      color: '#155724', 
+      border: '1px solid #c3e6cb',
+      padding: '12px 20px',
+      borderRadius: '8px',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: '10px',
+      margin: '20px 0',
+      fontSize: '14px'
+    },
+    errorMessage: { 
+      backgroundColor: '#f8d7da', 
+      color: '#721c24', 
+      border: '1px solid #f5c6cb',
+      padding: '12px 20px',
+      borderRadius: '8px',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: '10px',
+      margin: '20px 0',
+      fontSize: '14px'
+    },
     profilePictureSection: { backgroundColor: 'white', padding: '25px', borderRadius: '12px', textAlign: 'center', position: 'sticky', top: '20px', boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)', border: '1px solid #e0e0e0' },
     profilePicture: { width: '200px', height: '200px', borderRadius: '50%', objectFit: 'cover', border: '4px solid #4a90e2', marginBottom: '20px', backgroundColor: '#f0f0f0' },
     defaultProfilePicture: { width: '200px', height: '200px', borderRadius: '50%', backgroundColor: '#f0f0f0', border: '4px solid #4a90e2', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '60px', color: '#ccc', margin: '0 auto 20px auto' },
@@ -292,6 +325,14 @@ function TeacherProfile() {
 
               <div style={{ textAlign: 'center' }}>
                 <button style={styles.primaryBtn} onClick={handleEdit}>Edit Profile</button>
+                {message.text && message.type === 'success' && (
+                  <div style={styles.successMessage}>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path d="M9 12L11 14L15 10M21 12C21 16.9706 16.9706 21 12 21C7.02944 21 3 16.9706 3 12C3 7.02944 7.02944 3 12 3C16.9706 3 21 7.02944 21 12Z" stroke="#155724" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                    </svg>
+                    {message.text}
+                  </div>
+                )}
               </div>
             </div>
 
@@ -384,9 +425,23 @@ function TeacherProfile() {
               <button type="button" style={styles.neutralBtn} onClick={handleCancel}>Cancel</button>
             </div>
 
-            {message && (
-              <div style={{...styles.message, ...(message.includes('successfully') ? styles.successMessage : styles.errorMessage)}}>
-                {message}
+            {message.text && (
+              <div style={message.type === 'error' ? styles.errorMessage : styles.successMessage}>
+                {message.type === 'error' ? (
+                  <>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path d="M12 9V11M12 15H12.01M21 12C21 16.9706 16.9706 21 12 21C7.02944 21 3 16.9706 3 12C3 7.02944 7.02944 3 12 3C16.9706 3 21 7.02944 21 12Z" stroke="#721c24" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                    </svg>
+                    {message.text}
+                  </>
+                ) : (
+                  <>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path d="M9 12L11 14L15 10M21 12C21 16.9706 16.9706 21 12 21C7.02944 21 3 16.9706 3 12C3 7.02944 7.02944 3 12 3C16.9706 3 21 7.02944 21 12Z" stroke="#155724" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                    </svg>
+                    {message.text}
+                  </>
+                )}
               </div>
             )}
           </form>

@@ -29,6 +29,15 @@ const departmentEmails = {
 const transporter = nodemailer.createTransport(emailConfig);
 
 // Email templates
+// Common decline reasons
+const declineReasons = {
+  'insufficient_info': 'Insufficient information provided',
+  'invalid_reason': 'Reason for exit not valid',
+  'missing_docs': 'Required documents not provided',
+  'not_eligible': 'Student not eligible for exit at this time',
+  'other': 'Other (see notes)'
+};
+
 const emailTemplates = {
   // Student registration welcome email
   studentRegistrationWelcome: (studentName, studentID, username, password, email) => ({
@@ -249,7 +258,7 @@ const emailTemplates = {
               </tr>
               ${Object.entries(updatedFields).map(([field, value]) => `
                 <tr>
-                  <td style="padding: 8px 0; border-bottom: 1px solid #c8e6c9; font-weight: bold; color: #2e7d32;">${field.charAt(0).toUpperCase() + field.slice(1)}:</td>
+                  <td style="padding: 8px 0; border-bottom: 1px solid #c8e6c9; font-weight: bold; color: #2e7d32;">${field.charAt(0).toUpperCase() + field.split(/(?=[A-Z])/).join(' ').toLowerCase()}:</td>
                   <td style="padding: 8px 0; border-bottom: 1px solid #c8e6c9; color: #2e7d32;">${value}</td>
                 </tr>
               `).join('')}
@@ -259,14 +268,140 @@ const emailTemplates = {
           <div style="background-color: #e3f2fd; border: 1px solid #bbdefb; border-radius: 8px; padding: 20px; margin-bottom: 25px;">
             <h3 style="color: #1976d2; margin: 0 0 15px 0; font-size: 16px;">🔐 Security Notice</h3>
             <p style="color: #2c3e50; margin: 0; line-height: 1.6;">
-              If you did not make these changes, please contact your teacher or system administrator immediately. 
+              If you did not make these changes, please contact your system administrator immediately. 
               For security reasons, we recommend changing your password if it was updated.
             </p>
           </div>
           
           <div style="text-align: center; margin-top: 30px;">
             <p style="color: #7f8c8d; margin: 0; font-size: 14px;">
-              If you have any questions about these changes, please contact your teacher or the system administrator.
+              If you have any questions about these changes, please contact the system administrator.
+            </p>
+            <p style="color: #7f8c8d; margin: 10px 0 0 0; font-size: 12px;">
+              This is an automated message from the Smart Exit Monitoring System.
+            </p>
+          </div>
+        </div>
+      </div>
+    `
+  }),
+
+  // Admin account update notification
+  adminAccountUpdate: (adminName, adminID, updatedFields, email) => ({
+    subject: `🔐 Admin Account Updated - Smart Exit Monitoring System`,
+    html: `
+      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; background-color: #f9f9f9;">
+        <div style="background-color: #ffffff; padding: 30px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+          <div style="text-align: center; margin-bottom: 30px;">
+            <h1 style="color: #9c27b0; margin: 0; font-size: 24px;">🔐 Admin Account Updated</h1>
+            <p style="color: #7f8c8d; margin: 10px 0 0 0;">Smart Exit Monitoring System</p>
+          </div>
+          
+          <div style="background-color: #f3e5f5; padding: 20px; border-radius: 8px; margin-bottom: 25px;">
+            <h2 style="color: #6a1b9a; margin: 0 0 15px 0; font-size: 18px;">Hello ${adminName},</h2>
+            <p style="color: #4a148c; margin: 0; line-height: 1.6;">
+              Your admin account information has been successfully updated in the Smart Exit Monitoring System.
+            </p>
+          </div>
+          
+          <div style="background-color: #f1f8e9; border: 1px solid #c5e1a5; border-radius: 8px; padding: 20px; margin-bottom: 25px;">
+            <h3 style="color: #33691e; margin: 0 0 15px 0; font-size: 16px;">✅ Updated Information</h3>
+            <table style="width: 100%; border-collapse: collapse;">
+              <tr>
+                <td style="padding: 8px 0; border-bottom: 1px solid #c5e1a5; font-weight: bold; color: #33691e; width: 40%;">Admin ID:</td>
+                <td style="padding: 8px 0; border-bottom: 1px solid #c5e1a5; color: #33691e;">${adminID}</td>
+              </tr>
+              ${Object.entries(updatedFields).map(([field, value]) => `
+                <tr>
+                  <td style="padding: 8px 0; border-bottom: 1px solid #c5e1a5; font-weight: bold; color: #33691e;">${field.charAt(0).toUpperCase() + field.split(/(?=[A-Z])/).join(' ').toLowerCase()}:</td>
+                  <td style="padding: 8px 0; border-bottom: 1px solid #c5e1a5; color: #33691e;">${value}</td>
+                </tr>
+              `).join('')}
+              ${'password' in updatedFields ? `
+                <tr>
+                  <td style="padding: 8px 0; border-bottom: 1px solid #c5e1a5; font-weight: bold; color: #33691e;">Password:</td>
+                  <td style="padding: 8px 0; border-bottom: 1px solid #c5e1a5; color: #33691e; font-style: italic;">
+                    Your password has been updated. If you didn't request this change, please reset your password immediately.
+                  </td>
+                </tr>
+              ` : ''}
+            </table>
+          </div>
+          
+          <div style="background-color: #e3f2fd; border: 1px solid #bbdefb; border-radius: 8px; padding: 20px; margin-bottom: 25px;">
+            <h3 style="color: #1565c0; margin: 0 0 15px 0; font-size: 16px;">🔐 Security Notice</h3>
+            <p style="color: #0d47a1; margin: 0; line-height: 1.6;">
+              If you did not make these changes, please contact the system administrator immediately. 
+              For security reasons, we recommend changing your password if it was updated.
+            </p>
+          </div>
+          
+          <div style="text-align: center; margin-top: 30px;">
+            <p style="color: #7f8c8d; margin: 0; font-size: 14px;">
+              If you have any questions about these changes, please contact the system administrator.
+            </p>
+            <p style="color: #7f8c8d; margin: 10px 0 0 0; font-size: 12px;">
+              This is an automated message from the Smart Exit Monitoring System.
+            </p>
+          </div>
+        </div>
+      </div>
+    `
+  }),
+
+  // Teacher account update notification
+  teacherAccountUpdate: (teacherName, teacherID, updatedFields, email) => ({
+    subject: `📝 Teacher Account Updated - Smart Exit Monitoring System`,
+    html: `
+      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; background-color: #f9f9f9;">
+        <div style="background-color: #ffffff; padding: 30px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+          <div style="text-align: center; margin-bottom: 30px;">
+            <h1 style="color: #3498db; margin: 0; font-size: 24px;">👨‍🏫 Teacher Account Updated</h1>
+            <p style="color: #7f8c8d; margin: 10px 0 0 0;">Smart Exit Monitoring System</p>
+          </div>
+          
+          <div style="background-color: #e8f4fd; padding: 20px; border-radius: 8px; margin-bottom: 25px;">
+            <h2 style="color: #2c5282; margin: 0 0 15px 0; font-size: 18px;">Hello ${teacherName},</h2>
+            <p style="color: #2c3e50; margin: 0; line-height: 1.6;">
+              Your teacher account information has been successfully updated in the Smart Exit Monitoring System.
+            </p>
+          </div>
+          
+          <div style="background-color: #e8f5e8; border: 1px solid #c8e6c9; border-radius: 8px; padding: 20px; margin-bottom: 25px;">
+            <h3 style="color: #2e7d32; margin: 0 0 15px 0; font-size: 16px;">✅ Updated Information</h3>
+            <table style="width: 100%; border-collapse: collapse;">
+              <tr>
+                <td style="padding: 8px 0; border-bottom: 1px solid #c8e6c9; font-weight: bold; color: #2e7d32; width: 40%;">Teacher ID:</td>
+                <td style="padding: 8px 0; border-bottom: 1px solid #c8e6c9; color: #2e7d32;">${teacherID}</td>
+              </tr>
+              ${Object.entries(updatedFields).map(([field, value]) => `
+                <tr>
+                  <td style="padding: 8px 0; border-bottom: 1px solid #c8e6c9; font-weight: bold; color: #2e7d32;">${field.charAt(0).toUpperCase() + field.split(/(?=[A-Z])/).join(' ').toLowerCase()}:</td>
+                  <td style="padding: 8px 0; border-bottom: 1px solid #c8e6c9; color: #2e7d32;">${value}</td>
+                </tr>
+              `).join('')}
+              ${'password' in updatedFields ? `
+                <tr>
+                  <td style="padding: 8px 0; border-bottom: 1px solid #c8e6c9; font-weight: bold; color: #2e7d32;">Password:</td>
+                  <td style="padding: 8px 0; border-bottom: 1px solid #c8e6c9; color: #2e7d32; font-style: italic;">
+                    Your password has been updated. If you didn't request this change, please reset your password immediately.
+                  </td>
+                </tr>
+              ` : ''}
+            </table>
+          </div>
+          
+          <div style="background-color: #e3f2fd; border: 1px solid #bbdefb; border-radius: 8px; padding: 20px; margin-bottom: 25px;">
+            <h3 style="color: #1976d2; margin: 0 0 15px 0; font-size: 16px;">🔐 Security Notice</h3>
+            <p style="color: #2c3e50; margin: 0; line-height: 1.6;">
+              If you did not make these changes, please contact the system administrator immediately. 
+              For security reasons, we recommend changing your password if it was updated.
+            </p>
+          </div>
+          
+          <div style="text-align: center; margin-top: 30px;">
+            <p style="color: #7f8c8d; margin: 0; font-size: 14px;">
+              If you have any questions about these changes, please contact the system administrator.
             </p>
             <p style="color: #7f8c8d; margin: 10px 0 0 0; font-size: 12px;">
               This is an automated message from the Smart Exit Monitoring System.
@@ -826,6 +961,24 @@ const sendTeacherUpdateEmail = async (teacherData, updatedFields) => {
       console.log('❌ No email address provided for teacher');
       return false;
     }
+
+    // Create a copy of updated fields for email
+    const filteredUpdates = { ...updatedFields };
+    
+    // Special handling for password field
+    const passwordUpdated = 'password' in updatedFields;
+    if (passwordUpdated) {
+      // Keep password field but with a generic message
+      filteredUpdates.password = '********'; // This will be replaced by our template
+    }
+    
+    // Filter out other sensitive fields
+    ['_id', '__v', 'createdAt', 'updatedAt'].forEach(field => delete filteredUpdates[field]);
+
+    if (Object.keys(filteredUpdates).length === 0) {
+      console.log('ℹ️ No relevant fields to notify about');
+      return true;
+    }
     
     const success = await sendEmail(
       teacherData.email,
@@ -833,7 +986,7 @@ const sendTeacherUpdateEmail = async (teacherData, updatedFields) => {
       [
         `${teacherData.firstName} ${teacherData.lastName}`,
         teacherData.teacherID,
-        updatedFields,
+        filteredUpdates,
         teacherData.email
       ]
     );
@@ -928,6 +1081,61 @@ const sendAdminPasswordChangeNotification = async (adminName, adminEmail) => {
     return success;
   } catch (error) {
     console.error('❌ Error sending admin password change notification:', error);
+    return false;
+  }
+};
+
+// Function to send admin account update notification
+const sendAdminUpdateEmail = async (adminData, updatedFields) => {
+  try {
+    console.log('📧 Sending admin account update notification...');
+    console.log('   Admin:', adminData.firstName, adminData.lastName);
+    console.log('   Email:', adminData.email);
+    console.log('   Updated fields:', Object.keys(updatedFields));
+    
+    if (!adminData.email) {
+      console.log('❌ No email address provided for admin');
+      return false;
+    }
+
+    // Create a copy of updated fields for email
+    const filteredUpdates = { ...updatedFields };
+    
+    // Special handling for password field
+    const passwordUpdated = 'password' in updatedFields;
+    if (passwordUpdated) {
+      // Keep password field but with a generic message
+      filteredUpdates.password = '********'; // This will be replaced by our template
+    }
+    
+    // Filter out other sensitive fields
+    ['_id', '__v', 'createdAt', 'updatedAt'].forEach(field => delete filteredUpdates[field]);
+
+    if (Object.keys(filteredUpdates).length === 0) {
+      console.log('ℹ️ No relevant fields to notify about');
+      return true;
+    }
+    
+    const success = await sendEmail(
+      adminData.email,
+      emailTemplates.adminAccountUpdate,
+      [
+        `${adminData.firstName} ${adminData.lastName}`,
+        adminData.adminID,
+        filteredUpdates,
+        adminData.email
+      ]
+    );
+    
+    if (success) {
+      console.log('✅ Admin update email sent successfully');
+    } else {
+      console.log('❌ Failed to send admin update email');
+    }
+    
+    return success;
+  } catch (error) {
+    console.error('❌ Error sending admin update email:', error);
     return false;
   }
 };
@@ -1362,5 +1570,169 @@ module.exports = {
   sendTeacherPasswordResetEmail,
   emailTemplates,
   departmentEmails,
-  sendSecurityNotificationEmail
+  sendSecurityNotificationEmail,
+  
+  // Admin approval notification to student
+  adminApprovalNotification: (studentName, status, reason = '', adminName = 'Administrator') => ({
+    subject: `Exit Request ${status === 'approved' ? 'Approved' : 'Declined'} - Smart Exit Monitoring`,
+    html: `
+      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; background-color: #f9f9f9;">
+        <div style="background-color: #ffffff; padding: 30px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+          <div style="text-align: center; margin-bottom: 30px;">
+            <h1 style="color: #27ae60; margin: 0; font-size: 24px;">
+              ${status === 'approved' ? '✅ Exit Request Approved' : '❌ Exit Request Declined'}
+            </h1>
+            <p style="color: #7f8c8d; margin: 10px 0 0 0;">Smart Exit Monitoring System</p>
+          </div>
+          
+          <div style="background-color: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 25px;">
+            <h2 style="color: #2c3e50; margin: 0 0 15px 0; font-size: 18px;">
+              Hello ${studentName},
+            </h2>
+            
+            ${status === 'approved' ? `
+              <p style="color: #2c3e50; margin: 0 0 15px 0; line-height: 1.6;">
+                Your exit request has been <strong>approved</strong> by ${adminName}.
+                You are now cleared to proceed with your exit.
+              </p>
+              <p style="color: #2c3e50; margin: 0; line-height: 1.6;">
+                Please check the system for any additional instructions from your teacher.
+              </p>
+            ` : `
+              <p style="color: #2c3e50; margin: 0 0 15px 0; line-height: 1.6;">
+                We regret to inform you that your exit request has been <strong>declined</strong> by ${adminName}.
+              </p>
+              ${reason ? `
+                <div style="background-color: #fff3cd; border-left: 4px solid #ffc107; padding: 10px 15px; margin: 15px 0;">
+                  <p style="color: #856404; margin: 0; font-weight: 500;">Reason:</p>
+                  <p style="color: #856404; margin: 5px 0 0 0;">${reason}</p>
+                </div>
+              ` : ''}
+              <p style="color: #2c3e50; margin: 15px 0 0 0; line-height: 1.6;">
+                If you have any questions, please contact your teacher or the administration office.
+              </p>
+            `}
+          </div>
+          
+          <div style="text-align: center; margin-top: 30px; padding-top: 20px; border-top: 1px solid #e9ecef;">
+            <p style="color: #7f8c8d; margin: 0; font-size: 14px;">
+              This is an automated notification. Please do not reply to this email.
+            </p>
+          </div>
+        </div>
+      </div>
+    `
+  }),
+  
+  // Notification to teacher about admin action
+  adminActionTeacherNotification: (teacherName, studentName, action, reason = '') => ({
+    subject: `Admin ${action === 'approved' ? 'Approved' : 'Declined'} Exit Request - ${studentName}`,
+    html: `
+      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; background-color: #f9f9f9;">
+        <div style="background-color: #ffffff; padding: 30px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+          <div style="text-align: center; margin-bottom: 30px;">
+            <h1 style="color: #27ae60; margin: 0; font-size: 24px;">
+              Admin ${action === 'approved' ? 'Approved' : 'Declined'} Exit Request
+            </h1>
+          </div>
+          
+          <div style="background-color: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 25px;">
+            <p style="color: #2c3e50; margin: 0 0 15px 0; line-height: 1.6;">
+              Hello ${teacherName},
+            </p>
+            
+            <p style="color: #2c3e50; margin: 0 0 15px 0; line-height: 1.6;">
+              The exit request for <strong>${studentName}</strong> has been 
+              <strong>${action === 'approved' ? 'approved' : 'declined'}</strong> by the administrator.
+            </p>
+            
+            ${action === 'declined' && reason ? `
+              <div style="background-color: #fff3cd; border-left: 4px solid #ffc107; padding: 10px 15px; margin: 15px 0;">
+                <p style="color: #856404; margin: 0; font-weight: 500;">Reason:</p>
+                <p style="color: #856404; margin: 5px 0 0 0;">${reason}</p>
+              </div>
+            ` : ''}
+            
+            <p style="color: #2c3e50; margin: 15px 0 0 0; line-height: 1.6;">
+              You can view the updated status in the system.
+            </p>
+          </div>
+          
+          <div style="text-align: center; margin-top: 30px; padding-top: 20px; border-top: 1px solid #e9ecef;">
+            <p style="color: #7f8c8d; margin: 0; font-size: 14px;">
+              This is an automated notification. Please do not reply to this email.
+            </p>
+          </div>
+        </div>
+      </div>
+    `
+  })
+};
+
+// Function to send admin approval notification to student
+async function sendAdminApprovalNotification(studentEmail, studentName, status, reason = '', adminName = 'Administrator') {
+  try {
+    const template = emailTemplates.adminApprovalNotification(studentName, status, reason, adminName);
+    await sendEmail(studentEmail, template);
+    console.log(`Admin ${status} notification sent to ${studentEmail}`);
+    return true;
+  } catch (error) {
+    console.error('Error sending admin approval notification:', error);
+    return false;
+  }
+}
+
+// Function to notify teacher about admin action
+async function notifyTeacherAboutAdminAction(teacherEmail, teacherName, studentName, action, reason = '') {
+  try {
+    const template = emailTemplates.adminActionTeacherNotification(teacherName, studentName, action, reason);
+    await sendEmail(teacherEmail, template);
+    console.log(`Admin action notification sent to teacher ${teacherEmail}`);
+    return true;
+  } catch (error) {
+    console.error('Error sending teacher notification about admin action:', error);
+    return false;
+  }
+}
+
+// Function to log admin actions
+async function logAdminAction(adminId, action, requestId, details = {}) {
+  try {
+    const timestamp = new Date();
+    const logEntry = {
+      adminId,
+      action,
+      requestId,
+      timestamp,
+      details,
+      ipAddress: details.ipAddress || 'unknown',
+      userAgent: details.userAgent || 'unknown'
+    };
+    
+    // In a real app, you would save this to a database
+    console.log('ADMIN ACTION LOGGED:', logEntry);
+    return true;
+  } catch (error) {
+    console.error('Error logging admin action:', error);
+    return false;
+  }
+}
+
+module.exports = {
+  sendEmail,
+  notifyTeachersAboutExitRequest,
+  notifyAdminAboutExitRequest,
+  sendStudentRegistrationEmail,
+  sendTeacherRegistrationEmail,
+  sendTeacherUpdateEmail,
+  sendStudentUpdateEmail,
+  sendAdminPasswordResetEmail,
+  sendAdminPasswordChangeNotification,
+  sendStudentPasswordResetEmail,
+  sendTeacherPasswordResetEmail,
+  sendSecurityNotificationEmail,
+  sendAdminApprovalNotification,
+  notifyTeacherAboutAdminAction,
+  logAdminAction,
+  declineReasons
 };

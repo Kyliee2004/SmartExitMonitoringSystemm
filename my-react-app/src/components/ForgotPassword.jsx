@@ -65,7 +65,8 @@ function ForgotPassword() {
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
-      padding: '20px',
+      padding: '80px 20px 20px 20px', // extra top padding for fixed back bar
+      position: 'relative',
     },
     container: {
       backgroundColor: 'white',
@@ -158,38 +159,49 @@ function ForgotPassword() {
       borderRadius: '50%',
       animation: 'spin 1s linear infinite',
     },
-    backButton: {
-      position: 'absolute',
-      top: '20px',
-      left: '20px',
+    backBar: {
+      position: 'fixed',
+      top: 0,
+      left: 0,
+      width: '100%',
+      height: '56px',
       backgroundColor: '#2c3e50',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'flex-start',
+      padding: '0 20px',
+      boxSizing: 'border-box',
+      zIndex: 10,
+    },
+    backButton: {
+      backgroundColor: 'transparent',
       color: 'white',
       border: 'none',
-      borderRadius: '8px',
-      padding: '12px',
+      borderRadius: '999px',
+      padding: 0,
       cursor: 'pointer',
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
-      transition: 'background-color 0.3s ease',
-      width: '44px',
-      height: '44px',
+      transition: 'background-color 0.2s ease, transform 0.1s ease',
+      width: '40px',
+      height: '40px',
     },
   };
 
   return (
     <div style={styles.root}>
-      <button
-        style={styles.backButton}
-        onClick={handleBackToLogin}
-        onMouseEnter={(e) => e.target.style.backgroundColor = '#34495e'}
-        onMouseLeave={(e) => e.target.style.backgroundColor = '#2c3e50'}
-        title="Back to Login"
-      >
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M19 12H5M12 19L5 12L12 5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-        </svg>
-      </button>
+      <div style={styles.backBar}>
+        <button
+          style={styles.backButton}
+          onClick={handleBackToLogin}
+          title="Back to Login"
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M19 12H5M12 19L5 12L12 5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+          </svg>
+        </button>
+      </div>
 
       <div style={styles.container}>
         <div style={styles.header}>
